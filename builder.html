@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hee Sun — Formulation Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --page: #E9D9BC;
+      --wall: #FAF6ED;
+      --forest: #254D32;
+      --botanical: #526D42;
+      --sage: #A9B99A;
+      --earth: #79583B;
+      --gold: #B99A56;
+      --accent: #526D42;
+      --ink: #254D32;
+      --dark: #1B3925;
+      --muted: rgba(37, 77, 50, 0.58);
+      --price: #79583B;
+      --step-current: #254D32;
+      --addon: #B99A56;
+      --title-dot: #B99A56;
+      --ml-fill: #526D42;
+      --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+      --push-ease: cubic-bezier(0.65, 0, 0.25, 1);
+      --u: min(1vw, 1.6vh);
+      --sw: 1280px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--page);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* ================= HEADER ================= */
+    .hud-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 24px;
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+    }
+
+    body.is-pouring .hud-header,
+    body.is-pouring .arc-wrap,
+    body.is-pouring .leaders-wrap,
+    body.is-pouring .scale-wrap,
+    body.is-pouring .preview-pill {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-word {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.75rem;
+      line-height: 1;
+      color: var(--forest);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-tag {
+      font-family: "DM Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mode-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(37, 77, 50, 0.2);
+      background: rgba(250, 246, 237, 0.68);
+      backdrop-filter: blur(8px);
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--forest);
+      transition: all 0.25s var(--ease);
+    }
+
+    .mode-btn:hover {
+      background: var(--wall);
+      border-color: var(--forest);
+    }
+
+    .mode-btn.is-active {
+      background: var(--forest);
+      color: var(--wall);
+      border-color: var(--forest);
+    }
+
+    .back-link {
+      font-family: "DM Mono", monospace;
+      font-size: 0.7rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px dashed rgba(37, 77, 50, 0.35);
+      color: var(--earth);
+      text-decoration: none;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p-bar {
+      width: 24px;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(37, 77, 50, 0.16);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .p-bar-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.8s var(--ease);
+    }
+
+    .p-bar.is-done .p-bar-fill {
+      transform: scaleX(1);
+    }
+
+    .p-bar.is-current {
+      background: rgba(37, 77, 50, 0.28);
+    }
+
+    .p-bar.is-current .p-bar-fill {
+      background: var(--step-current);
+      transform: scaleX(0.45);
+    }
+
+    .hud-counter {
+      font-family: "DM Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .hud-volume {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--price);
+      line-height: 1;
+      min-width: 68px;
+      text-align: right;
+    }
+
+    .hud-volume sup {
+      font-family: "DM Mono", monospace;
+      font-size: 0.68rem;
+      margin-left: 2px;
+      vertical-align: super;
+    }
+
+    .round-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(37, 77, 50, 0.2);
+      background: rgba(250, 246, 237, 0.78);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .round-btn:hover {
+      background: var(--wall);
+      transform: scale(1.06);
+    }
+
+    .round-btn.is-playing {
+      background: var(--forest);
+      color: var(--wall);
+      border-color: var(--forest);
+    }
+
+    /* ================= 16:9 STAGE ================= */
+    .stage-shell {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, var(--wall) 0%, var(--page) 78%);
+    }
+
+    .stage {
+      position: absolute;
+      transform-origin: center center;
+      transition: transform 1.6s var(--push-ease);
+      overflow: hidden;
+    }
+
+    body.is-serving .stage {
+      transform: scale(var(--push-scale, 1.48));
+    }
+
+    /* Video / clip stack (ready for real .mp4 drops) */
+    .clip-stack {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .clip-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .clip-layer.is-active {
+      opacity: 1;
+    }
+
+    /* Giant faded italic backdrop word behind vessel */
+    .backdrop-word-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      transition: transform 1.6s var(--push-ease), opacity 0.45s ease;
+    }
+
+    body.is-serving .backdrop-word-layer {
+      transform: scale(calc(1 / var(--push-scale, 1.48)));
+    }
+
+    .backdrop-word {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: calc(var(--sw) * 0.14);
+      line-height: 0.95;
+      color: var(--word-color, var(--earth));
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.4s var(--ease), transform 0.6s var(--ease), letter-spacing 0.6s var(--ease);
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .backdrop-word.is-visible {
+      opacity: 0.22;
+      transform: translateY(0);
+    }
+
+    .backdrop-word.is-pure {
+      font-size: calc(var(--sw) * 0.19);
+      letter-spacing: 0.42em;
+      padding-left: 0.42em;
+      opacity: 0.26;
+      color: var(--forest);
+    }
+
+    /* Central Product Vessel + Botanical Pour Stage */
+    .vessel-stage {
+      position: absolute;
+      left: 49.45%;
+      top: 54%;
+      transform: translate(-50%, -50%);
+      width: calc(var(--sw) * 0.22);
+      height: calc(var(--sw) * 0.34);
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+
+    .vessel-pedestal {
+      position: absolute;
+      bottom: 4%;
+      width: 82%;
+      height: 12%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(37, 77, 50, 0.24) 0%, rgba(121, 88, 59, 0.12) 48%, transparent 74%);
+      filter: blur(6px);
+    }
+
+    .vessel-img {
+      position: relative;
+      z-index: 2;
+      max-height: 92%;
+      width: auto;
+      filter: drop-shadow(0 24px 34px rgba(37, 77, 50, 0.28));
+      transition: transform 0.55s var(--ease);
+    }
+
+    body.is-pouring .vessel-img {
+      transform: scale(1.04) translateY(-6px);
+    }
+
+    .pour-botanical-layer {
+      position: absolute;
+      inset: -18% -34%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .pour-piece {
+      position: absolute;
+      width: calc(var(--sw) * 0.085);
+      height: auto;
+      opacity: 0;
+      filter: drop-shadow(0 14px 18px rgba(30, 20, 10, 0.25));
+      transition: transform 0.75s var(--ease), opacity 0.45s ease;
+    }
+
+    .pour-piece.is-settled {
+      opacity: 0.92;
+    }
+
+    .pour-piece.is-dropping {
+      opacity: 1;
+      transform: translate(0, 0) scale(1.16) rotate(0deg) !important;
+    }
+
+    /* Preview Pill */
+    .preview-pill {
+      position: absolute;
+      left: 49.45%;
+      top: 10.2%;
+      transform: translateX(-50%);
+      z-index: 12;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(250, 246, 237, 0.85);
+      border: 1px solid rgba(37, 77, 50, 0.16);
+      font-family: "DM Mono", monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--forest);
+      white-space: nowrap;
+      transition: opacity 0.28s var(--ease);
+    }
+
+    /* ML / Gram Scale at 61.2% */
+    .scale-wrap {
+      position: absolute;
+      left: 61.2%;
+      top: 26.1%;
+      height: 57.2%;
+      z-index: 12;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      transition: opacity 0.28s var(--ease);
+    }
+
+    .scale-track {
+      position: relative;
+      width: 4px;
+      background: rgba(37, 77, 50, 0.14);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .scale-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: var(--ml-fill);
+      border-radius: 4px;
+      transition: height 0.9s var(--ease);
+    }
+
+    .scale-ticks {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: "DM Mono", monospace;
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+
+    /* Right-side Anatomy Leader List */
+    .leaders-wrap {
+      position: absolute;
+      left: 66.5%;
+      top: 25%;
+      width: 28%;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: opacity 0.28s var(--ease);
+    }
+
+    .leader-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .leader-line {
+      width: 34px;
+      height: 1px;
+      background: rgba(37, 77, 50, 0.35);
+      transform-origin: left center;
+      animation: lineGrow 0.7s var(--ease) both;
+    }
+
+    @keyframes lineGrow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .leader-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(37, 77, 50, 0.25);
+      flex-shrink: 0;
+    }
+
+    .leader-text {
+      animation: textSlide 0.6s var(--ease) both;
+    }
+
+    @keyframes textSlide {
+      from { opacity: 0; transform: translateX(8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .leader-name {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.1rem;
+      line-height: 1.1;
+      color: var(--forest);
+    }
+
+    .leader-sub {
+      font-family: "DM Mono", monospace;
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+
+    /* Left-Half Arc Stepper */
+    .arc-wrap {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44%;
+      height: 84%;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease);
+    }
+
+    .arc-ring {
+      position: absolute;
+      left: -260px;
+      top: 50%;
+      width: 520px;
+      height: 520px;
+      margin-top: -260px;
+      border-radius: 50%;
+      border: 1px solid rgba(37, 77, 50, 0.14);
+      clip-path: inset(0 0 0 50%);
+      pointer-events: none;
+    }
+
+    .arc-nodes {
+      position: absolute;
+      left: -260px;
+      top: 50%;
+      width: 520px;
+      height: 520px;
+      margin-top: -260px;
+      pointer-events: none;
+    }
+
+    .arc-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.9s var(--ease), opacity 0.45s ease;
+      pointer-events: auto;
+    }
+
+    .arc-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(37, 77, 50, 0.22);
+      background: rgba(250, 246, 237, 0.9);
+      display: grid;
+      place-items: center;
+      color: var(--forest);
+      flex-shrink: 0;
+      transition: all 0.35s var(--ease);
+    }
+
+    .arc-node.is-active .arc-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--wall);
+      box-shadow: 0 10px 24px rgba(37, 77, 50, 0.22);
+    }
+
+    .arc-node.is-done .arc-icon {
+      background: rgba(169, 185, 154, 0.45);
+      border-color: var(--botanical);
+    }
+
+    .arc-label {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .arc-node.is-active .arc-label {
+      display: none;
+    }
+
+    /* Active Step Card */
+    .active-card {
+      position: absolute;
+      left: 24px;
+      bottom: 26px;
+      z-index: 20;
+      width: min(340px, 86vw);
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: rgba(250, 246, 237, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(37, 77, 50, 0.14);
+      box-shadow: 0 18px 40px rgba(37, 77, 50, 0.12);
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+    }
+
+    body.is-pouring .active-card,
+    body.is-receipt .active-card,
+    body.is-serving .active-card {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+
+    .optional-badge {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--beige, #E9D9BC);
+      font-family: "DM Mono", monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: var(--earth);
+    }
+
+    .active-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .active-title-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--title-dot);
+    }
+
+    .active-title {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.7rem;
+      line-height: 1.05;
+      color: var(--forest);
+    }
+
+    .active-sub {
+      margin: 0 0 14px;
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--dark);
+      color: var(--wall);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .cta-pill:hover {
+      background: var(--forest);
+      transform: translateY(-1px);
+    }
+
+    .cta-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--addon);
+      color: var(--dark);
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    .skip-btn {
+      display: block;
+      margin-top: 10px;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--earth);
+      text-decoration: underline;
+    }
+
+    /* ================= RECEIPT & SERVING CARD ================= */
+    .receipt-card {
+      position: fixed;
+      right: 28px;
+      top: 50%;
+      transform: translate(120%, -50%);
+      z-index: 30;
+      width: 310px;
+      padding: 24px 22px;
+      border-radius: 22px;
+      background: rgba(250, 246, 237, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(37, 77, 50, 0.16);
+      box-shadow: 0 24px 56px rgba(27, 57, 37, 0.2);
+      transition: transform 0.7s var(--ease);
+    }
+
+    body.is-receipt .receipt-card,
+    body.is-serving .receipt-card {
+      transform: translate(0, -50%);
+    }
+
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px dashed rgba(37, 77, 50, 0.25);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .receipt-head h2 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.45rem;
+    }
+
+    .receipt-head span {
+      font-family: "DM Mono", monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .receipt-list {
+      list-style: none;
+      margin: 0 0 12px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: "DM Mono", monospace;
+      font-size: 0.7rem;
+    }
+
+    .receipt-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .receipt-note {
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--earth);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(233, 217, 188, 0.55);
+      margin-bottom: 14px;
+    }
+
+    .receipt-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.35rem;
+      color: var(--price);
+      border-top: 1px dashed rgba(37, 77, 50, 0.25);
+      padding-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .serving-bar {
+      height: 5px;
+      border-radius: 5px;
+      background: rgba(37, 77, 50, 0.14);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .serving-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 3.2s linear;
+    }
+
+    body.is-serving .serving-bar-fill {
+      width: 100%;
+    }
+
+    .enquiry-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .enquiry-links a {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--forest);
+      color: var(--forest);
+    }
+
+    .enquiry-links a.primary {
+      background: var(--forest);
+      color: var(--wall);
+    }
+
+    /* ================= ALL INGREDIENTS SHARED VIEW ================= */
+    .ingredients-view {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: var(--wall);
+      padding: 88px 5vw 40px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .ingredients-view.is-visible {
+      display: block;
+    }
+
+    .ing-view-head {
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .ing-view-head h1 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+    }
+
+    .ing-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .ing-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px 14px;
+      border: 1px solid rgba(37, 77, 50, 0.12);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ing-card img {
+      height: 82px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .ing-card h3 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.2rem;
+    }
+
+    .ing-card p {
+      margin: 0;
+      font-family: "DM Mono", monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .ing-jump-btn {
+      margin-top: auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--forest);
+      background: transparent;
+      color: var(--forest);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .ing-jump-btn:hover {
+      background: var(--forest);
+      color: var(--wall);
+    }
+
+    /* ================= CUSTOM CURSOR RING ================= */
+    .cursor-ring {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--forest);
+      pointer-events: none;
+      z-index: 60;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s var(--ease), height 0.25s var(--ease), border-color 0.25s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+
+    .cursor-ring.is-over-jar {
+      width: 58px;
+      height: 58px;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-ring { display: none; }
+    }
+
+    @media (max-width: 900px) {
+      .hud-header {
+        grid-template-columns: 1fr auto;
+        padding: 10px 14px;
+      }
+      .mode-switcher {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .progress-strip,
+      .brand-tag {
+        display: none;
+      }
+      .leaders-wrap,
+      .scale-wrap,
+      .arc-wrap {
+        display: none;
+      }
+      .receipt-card {
+        left: 50%;
+        right: auto;
+        top: auto;
+        bottom: 16px;
+        transform: translate(-50%, 140%);
+      }
+      body.is-receipt .receipt-card,
+      body.is-serving .receipt-card {
+        transform: translate(-50%, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01s !important;
+        animation-duration: 0.01s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Header -->
+  <header class="hud-header">
+    <div class="brand-group">
+      <span class="brand-word">Hee Sun</span>
+      <span class="brand-tag">ANCIENT WISDOM / AYURVEDIC HAIRCARE</span>
+    </div>
+
+    <nav class="mode-switcher" aria-label="Builder Mode Switcher">
+      <button type="button" class="mode-btn is-active" data-mode="oil">Hair Oil</button>
+      <button type="button" class="mode-btn" data-mode="shampoo">Shikakai Shampoo</button>
+      <button type="button" class="mode-btn" data-mode="powder">Shikakai Powder</button>
+      <button type="button" class="mode-btn" data-mode="ingredients">All Ingredients</button>
+      <a href="index.html" class="back-link">← Brand Site</a>
+    </nav>
+
+    <div class="hud-right">
+      <div class="progress-strip" id="progressStrip" aria-hidden="true"></div>
+      <span class="hud-counter" id="hudCounter">01/07</span>
+      <span class="hud-volume" id="hudVolume">0<sup>ml</sup></span>
+      <button type="button" class="round-btn" id="playBtn" aria-label="Autoplay formulation">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>
+      </button>
+      <button type="button" class="round-btn" id="resetBtn" aria-label="Reset formulation">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 16:9 Stage -->
+  <div class="stage-shell" id="stageShell">
+    <div class="stage" id="stage">
+      <!-- Video clips layer (ready for real Hee Sun .mp4 URLs) -->
+      <div class="clip-stack" id="clipStack"></div>
+
+      <!-- Giant italic backdrop word behind vessel -->
+      <div class="backdrop-word-layer">
+        <div class="backdrop-word" id="backdropWord">the base</div>
+      </div>
+
+      <!-- Preview Pill -->
+      <div class="preview-pill" id="previewPill">PREVIEW · EMPTY BOTTLE</div>
+
+      <!-- Centered Product Vessel & Botanical Pour Layer -->
+      <div class="vessel-stage" id="vesselStage">
+        <div class="vessel-pedestal"></div>
+        <img src="assets/hair-oil.png" alt="HEE SUN Vessel" class="vessel-img" id="vesselImg" />
+        <div class="pour-botanical-layer" id="pourLayer"></div>
+      </div>
+
+      <!-- ML / Gram Scale at 61.2% -->
+      <div class="scale-wrap" aria-hidden="true">
+        <div class="scale-track">
+          <div class="scale-fill" id="scaleFill"></div>
+        </div>
+        <div class="scale-ticks" id="scaleTicks"></div>
+      </div>
+
+      <!-- Right-side Anatomy Leader List -->
+      <div class="leaders-wrap" id="leadersWrap"></div>
+
+      <!-- Left-half Arc Stepper -->
+      <div class="arc-wrap" aria-hidden="true">
+        <div class="arc-ring"></div>
+        <div class="arc-nodes" id="arcNodes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Step Card -->
+  <section class="active-card" id="activeCard" aria-live="polite">
+    <span class="optional-badge" id="optionalBadge" hidden>OPTIONAL · 22 SECRETS</span>
+    <div class="active-title-row">
+      <span class="active-title-dot" id="activeDot"></span>
+      <h1 class="active-title" id="activeTitle">Coconut Check Oil</h1>
+    </div>
+    <p class="active-sub" id="activeSub">Cold-pressed coconut base · 120 ml</p>
+    <button type="button" class="cta-pill" id="addStepBtn">
+      <span id="addBtnText">Pour coconut oil</span>
+      <span class="cta-chip" id="addBtnChip">+120 ml</span>
+    </button>
+    <button type="button" class="skip-btn" id="skipBtn" hidden>Finish without secrets →</button>
+  </section>
+
+  <!-- Receipt / Enquiry Card -->
+  <aside class="receipt-card" id="receiptCard" aria-label="Formulation Summary">
+    <div id="receiptInner"></div>
+  </aside>
+
+  <!-- Shared All Ingredients Reference View -->
+  <section class="ingredients-view" id="ingredientsView" aria-label="All Ingredients Reference">
+    <div class="ing-view-head">
+      <div>
+        <span class="brand-tag">HEE SUN BOTANICAL INDEX</span>
+        <h1>All Traditional Ingredients</h1>
+      </div>
+      <p class="brand-tag">Select any ingredient to launch its formulation builder</p>
+    </div>
+    <div class="ing-grid" id="allIngGrid"></div>
+  </section>
+
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <script>
+    /* Reference Berrybell video clips preserved for testing / MAGI-2 chaining */
+    const REFERENCE_CLIPS = [
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_115749_1f847817-1bde-439e-9b01-0dbe5eeb4c58.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_115758_93bc3c63-90b2-48a9-bf10-7b8ad3052065.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_115802_48abe274-3e87-4fa1-b0d7-8092545c8125.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_115806_2939e195-9e24-4ebe-a4ff-70753ed07e07.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_115810_244334b2-acea-4313-acb1-236a47fb11b5.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_115814_4623161b-42d6-4902-acc4-abb4d4511d96.mp4",
+      "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261208_120046_2b0e20af-d1af-47a2-afa7-8a8ad6c3dd66.mp4"
+    ];
+
+    const ICONS = [
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3c4 4 6 8 6 12a6 6 0 0 1-12 0c0-4 2-8 6-12z"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 18C7 10 13 6 20 6c0 7-4 13-12 16"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3a7 7 0 0 0 0 18 7 7 0 0 0 0-18z"/><path d="M9 9l6 6"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3c2 3 5 4 5 7a5 5 0 0 1-10 0c0-3 3-4 5-7z"/><path d="M7 17h10"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 19L18 7M9 7h9v9"/></svg>',
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>'
+    ];
+
+    const PRODUCTS = {
+      oil: {
+        name: "Herbal Hair Oil",
+        unit: "ml",
+        maxUnit: 280,
+        vesselImg: "assets/hair-oil.png",
+        emptyLabel: "PREVIEW · EMPTY OIL BOTTLE",
+        note: "Keeps your body heat under control — helps solve dandruff, lice, hairfall & more.",
+        clips: [],
+        steps: [
+          { name: "Coconut Check Oil", sub: "Cold-pressed coconut base · 120 ml", btn: "Pour coconut oil", qty: 120, dot: "#c9935a", word: "the base", wordColor: "#b07a4a", img: "assets/ing-coconut.png", pos: { x: -34, y: 12, rot: -12 } },
+          { name: "Karisalankanni & Amla", sub: "False daisy + gooseberry · 45 ml", btn: "Infuse bhringraj & amla", qty: 45, dot: "#9aae5a", word: "herbal core", wordColor: "#7c8f4a", img: "assets/ing-karisalankanni.png", pos: { x: 86, y: 8, rot: 14 } },
+          { name: "Neela Avuri & Maruthani", sub: "Indigo + henna leaf · 30 ml", btn: "Add neela & henna", qty: 30, dot: "#5d6b8a", word: "indigo veil", wordColor: "#5d6b8a", img: "assets/ing-maruthani.png", pos: { x: -30, y: 46, rot: -8 } },
+          { name: "Marigulandhu & Small Onion", sub: "Shallot + botanical extract · 25 ml", btn: "Steep small onion", qty: 25, dot: "#79583B", word: "onion tonic", wordColor: "#79583B", img: "assets/ing-onion.png", pos: { x: 84, y: 44, rot: 10 } },
+          { name: "Paneer Rose & Semburuthi", sub: "Damask rose + hibiscus · 30 ml", btn: "Bloom rose & hibiscus", qty: 30, dot: "#B99A56", word: "petal glow", wordColor: "#B99A56", img: "assets/ing-hibiscus.png", pos: { x: -24, y: 74, rot: -15 } },
+          { name: "Aloe Vera & Karunjeeragam", sub: "Aloe + black cumin · 20 ml", btn: "Blend aloe & cumin", qty: 20, dot: "#526D42", word: "cool balance", wordColor: "#526D42", img: "assets/ing-aloevera.png", pos: { x: 80, y: 74, rot: 12 } },
+          { name: "Neem, Tulsi + 22 Secrets", sub: "Neem, tulsi + 22 secret herbs · 10 ml", btn: "Seal 22 secrets", qty: 10, dot: "#254D32", word: "secret seal", wordColor: "#254D32", img: "assets/ing-neem.png", pos: { x: 28, y: -12, rot: 0 }, optional: true }
+        ]
+      },
+      shampoo: {
+        name: "Herbal Shikakai Shampoo",
+        unit: "ml",
+        maxUnit: 250,
+        vesselImg: "assets/shampoo.png",
+        emptyLabel: "PREVIEW · EMPTY SHAMPOO BOTTLE",
+        note: "100% Natural, sulphate-free cleanse. For best results, pair with Hee Sun Hair Oil.",
+        clips: [],
+        steps: [
+          { name: "Shikakai & Amla", sub: "Soap pod + gooseberry · 80 ml", btn: "Add shikakai base", qty: 80, dot: "#c9935a", word: "the base", wordColor: "#b07a4a", img: "assets/ing-shikakai.png", pos: { x: -34, y: 12, rot: -10 } },
+          { name: "Kapoga Srisi & Neem", sub: "Botanical cleanser + neem · 50 ml", btn: "Infuse neem blend", qty: 50, dot: "#9aae5a", word: "cleanse", wordColor: "#7c8f4a", img: "assets/ing-neem.png", pos: { x: 86, y: 10, rot: 12 } },
+          { name: "Arapu & Pacha Pairu", sub: "Traditional powder + moong · 40 ml", btn: "Stir arapu & pairu", qty: 40, dot: "#b89b5e", word: "soft lather", wordColor: "#b9894f", img: "assets/ing-amla.png", pos: { x: -30, y: 46, rot: -12 } },
+          { name: "Rice & Vetiver", sub: "Rice water + vettiveru · 40 ml", btn: "Pour rice & vetiver", qty: 40, dot: "#d6a24a", word: "root calm", wordColor: "#79583B", img: "assets/ing-vetiver.png", pos: { x: 84, y: 44, rot: 10 } },
+          { name: "Poondhi & Pulangkelangu", sub: "Soapnut + kacholam · 20 ml", btn: "Fold in soapnut", qty: 20, dot: "#B99A56", word: "foam cloud", wordColor: "#B99A56", img: "assets/ing-soapnut.png", pos: { x: -24, y: 74, rot: -14 } },
+          { name: "Maruthani, Mahalam & Avaram", sub: "Henna + sacred blossoms · 10 ml", btn: "Add blossom notes", qty: 10, dot: "#526D42", word: "flora lift", wordColor: "#526D42", img: "assets/ing-avaram.png", pos: { x: 80, y: 74, rot: 12 } },
+          { name: "Paneer Rose + 24 Secrets", sub: "Damask rose + 24 secret herbs · 10 ml", btn: "Seal 24 secrets", qty: 10, dot: "#254D32", word: "final finish", wordColor: "#254D32", img: "assets/ing-rose.png", pos: { x: 28, y: -12, rot: 0 }, optional: true }
+        ]
+      },
+      powder: {
+        name: "Herbal Shikakai Powder",
+        unit: "g",
+        maxUnit: 200,
+        vesselImg: "assets/shikakai-powder.png",
+        emptyLabel: "PREVIEW · EMPTY KRAFT POUCH",
+        note: "Natural foaming ingredients — zero residue, no tiny particles sticking to hair. Best used after Hee Sun Hair Oil.",
+        clips: [],
+        steps: [
+          { name: "Shikakai & Amla", sub: "Sun-dried pod + amla · 60 g", btn: "Sift shikakai base", qty: 60, dot: "#c9935a", word: "the base", wordColor: "#b07a4a", img: "assets/ing-shikakai.png", pos: { x: -34, y: 12, rot: -12 } },
+          { name: "Kapoga Srisi & Neem", sub: "Herbal leaf + neem · 40 g", btn: "Fold neem & kapoga", qty: 40, dot: "#9aae5a", word: "pure grit", wordColor: "#7c8f4a", img: "assets/ing-neem.png", pos: { x: 86, y: 10, rot: 12 } },
+          { name: "Arapu & Pacha Pairu", sub: "Arapu + green gram · 30 g", btn: "Mill arapu & pairu", qty: 30, dot: "#b89b5e", word: "silk slip", wordColor: "#b9894f", img: "assets/ing-maruthani.png", pos: { x: -30, y: 46, rot: -10 } },
+          { name: "Rice & Vetiver", sub: "Rice flour + vetiveru · 25 g", btn: "Add rice & vetiver", qty: 25, dot: "#d6a24a", word: "root dust", wordColor: "#79583B", img: "assets/ing-vetiver.png", pos: { x: 84, y: 44, rot: 10 } },
+          { name: "Poondhi & Pulangkelangu", sub: "Soapnut + rhizome · 20 g", btn: "Blend foaming herbs", qty: 20, dot: "#B99A56", word: "foam bloom", wordColor: "#B99A56", img: "assets/ing-foam.png", pos: { x: -24, y: 74, rot: -12 } },
+          { name: "Maruthani, Mahalam & Avaram", sub: "Flower & leaf meal · 15 g", btn: "Scatter blossoms", qty: 15, dot: "#526D42", word: "petal dust", wordColor: "#526D42", img: "assets/ing-avaram.png", pos: { x: 80, y: 74, rot: 14 } },
+          { name: "Paneer Rose + 24 Secrets", sub: "Rose + 24 secret herbs · 10 g", btn: "Seal zero-residue", qty: 10, dot: "#254D32", word: "no residue", wordColor: "#254D32", img: "assets/ing-rose.png", pos: { x: 28, y: -12, rot: 0 }, optional: true }
+        ]
+      }
+    };
+
+    const ALL_INGREDIENTS_INDEX = [
+      { name: "Red Hibiscus (Sembaruthi)", img: "assets/ing-hibiscus.png", mode: "oil", label: "Hair Oil" },
+      { name: "Fresh Amla", img: "assets/ing-amla.png", mode: "oil", label: "Hair Oil & Shikakai" },
+      { name: "Shikakai Pods", img: "assets/ing-shikakai.png", mode: "shampoo", label: "Shampoo & Powder" },
+      { name: "Small Red Onion", img: "assets/ing-onion.png", mode: "oil", label: "Hair Oil" },
+      { name: "Neem Leaves", img: "assets/ing-neem.png", mode: "oil", label: "All 3 Formulations" },
+      { name: "Aloe Vera", img: "assets/ing-aloevera.png", mode: "oil", label: "Hair Oil" },
+      { name: "Paneer Rose", img: "assets/ing-rose.png", mode: "powder", label: "All 3 Formulations" },
+      { name: "Karisalankanni", img: "assets/ing-karisalankanni.png", mode: "oil", label: "Hair Oil" },
+      { name: "Vetiver Roots", img: "assets/ing-vetiver.png", mode: "shampoo", label: "Shampoo & Powder" },
+      { name: "Maruthani (Henna)", img: "assets/ing-maruthani.png", mode: "oil", label: "All 3 Formulations" },
+      { name: "Coconut Check Oil", img: "assets/ing-coconut.png", mode: "oil", label: "Hair Oil" },
+      { name: "Tulsi / Holy Basil", img: "assets/ing-tulsi.png", mode: "oil", label: "Hair Oil" },
+      { name: "Soapnuts (Poondhi Kottai)", img: "assets/ing-soapnut.png", mode: "shampoo", label: "Shampoo & Powder" },
+      { name: "Avaram Poov", img: "assets/ing-avaram.png", mode: "powder", label: "Shampoo & Powder" },
+      { name: "Karunjeeragam", img: "assets/ing-karunjeeragam.png", mode: "oil", label: "Hair Oil" },
+      { name: "Natural Shikakai Foam", img: "assets/ing-foam.png", mode: "powder", label: "Shampoo & Powder" }
+    ];
+
+    const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let currentMode = "oil";
+    let stepIndex = 0;
+    let addedSteps = [];
+    let currentVolume = 0;
+    let isBusy = false;
+    let autoplayTimer = null;
+
+    const stageEl = document.getElementById("stage");
+    const progressStrip = document.getElementById("progressStrip");
+    const hudCounter = document.getElementById("hudCounter");
+    const hudVolume = document.getElementById("hudVolume");
+    const backdropWord = document.getElementById("backdropWord");
+    const previewPill = document.getElementById("previewPill");
+    const vesselImg = document.getElementById("vesselImg");
+    const pourLayer = document.getElementById("pourLayer");
+    const scaleFill = document.getElementById("scaleFill");
+    const scaleTicks = document.getElementById("scaleTicks");
+    const leadersWrap = document.getElementById("leadersWrap");
+    const arcNodes = document.getElementById("arcNodes");
+    const optionalBadge = document.getElementById("optionalBadge");
+    const activeDot = document.getElementById("activeDot");
+    const activeTitle = document.getElementById("activeTitle");
+    const activeSub = document.getElementById("activeSub");
+    const addStepBtn = document.getElementById("addStepBtn");
+    const addBtnText = document.getElementById("addBtnText");
+    const addBtnChip = document.getElementById("addBtnChip");
+    const skipBtn = document.getElementById("skipBtn");
+    const receiptInner = document.getElementById("receiptInner");
+    const playBtn = document.getElementById("playBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const ingredientsView = document.getElementById("ingredientsView");
+    const allIngGrid = document.getElementById("allIngGrid");
+
+    function layoutStage() {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const isPortrait = H > W && W < 900;
+      let SW, SH, SX, SY;
+      if (!isPortrait) {
+        SW = Math.max(W, (H * 16) / 9);
+        SH = (SW * 9) / 16;
+        SX = W / 2 - SW * 0.4945;
+        SY = Math.max((H - SH) / 2, Math.max(60, 0.075 * H) - 0.085 * SH);
+        document.documentElement.style.setProperty("--push-scale", "1.48");
+      } else {
+        SH = Math.min(0.66 * H, 1.2 * W);
+        SW = (SH * 16) / 9;
+        SX = W / 2 - SW * 0.4945;
+        SY = (H - SH) * 0.38;
+        document.documentElement.style.setProperty("--push-scale", "1.32");
+      }
+      stageEl.style.width = `${SW}px`;
+      stageEl.style.height = `${SH}px`;
+      stageEl.style.left = `${SX}px`;
+      stageEl.style.top = `${SY}px`;
+      document.documentElement.style.setProperty("--sw", `${SW}px`);
+    }
+
+    function animateVolume(from, to, unit) {
+      if (REDUCED) {
+        hudVolume.innerHTML = `${to}<sup>${unit}</sup>`;
+        return;
+      }
+      const start = performance.now();
+      const dur = 650;
+      function tick(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const val = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+        hudVolume.innerHTML = `${val}<sup>${unit}</sup>`;
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function renderArcStepper() {
+      const prod = PRODUCTS[currentMode];
+      const R = 260;
+      arcNodes.innerHTML = prod.steps.map((s, idx) => {
+        const deg = 155 + (idx - stepIndex) * 18;
+        const rad = (deg * Math.PI) / 180;
+        const x = Math.cos(rad) * R;
+        const y = Math.sin(rad) * R;
+        const cls = idx === stepIndex ? "is-active" : idx < stepIndex ? "is-done" : "";
+        return `
+          <div class="arc-node ${cls}" style="transform: translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%);">
+            <div class="arc-icon">${ICONS[idx]}</div>
+            <span class="arc-label">${s.name}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProgress() {
+      const prod = PRODUCTS[currentMode];
+      progressStrip.innerHTML = prod.steps.map((_, idx) => {
+        const cls = idx < stepIndex ? "is-done" : idx === stepIndex ? "is-current" : "";
+        return `<div class="p-bar ${cls}"><div class="p-bar-fill"></div></div>`;
+      }).join("");
+      const displayIdx = Math.min(stepIndex + 1, prod.steps.length);
+      hudCounter.textContent = `${String(displayIdx).padStart(2, "0")}/${String(prod.steps.length).padStart(2, "0")}`;
+    }
+
+    function renderScale() {
+      const prod = PRODUCTS[currentMode];
+      const max = prod.maxUnit;
+      scaleTicks.innerHTML = [max, Math.round(max * 0.75), Math.round(max * 0.5), Math.round(max * 0.25), 0]
+        .map((v) => `<span>${v} ${prod.unit}</span>`).join("");
+      const pct = Math.min(100, (currentVolume / max) * 100);
+      scaleFill.style.height = `${pct.toFixed(1)}%`;
+    }
+
+    function renderLeaders() {
+      leadersWrap.innerHTML = addedSteps.map((s) => `
+        <div class="leader-row">
+          <span class="leader-line"></span>
+          <span class="leader-dot" style="background:${s.dot};"></span>
+          <div class="leader-text">
+            <div class="leader-name">${s.name}</div>
+            <div class="leader-sub">${s.sub}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderActiveCard() {
+      const prod = PRODUCTS[currentMode];
+      if (stepIndex >= prod.steps.length) return;
+      const step = prod.steps[stepIndex];
+      optionalBadge.hidden = !step.optional;
+      skipBtn.hidden = !step.optional;
+      activeDot.style.background = step.dot;
+      activeTitle.textContent = step.name;
+      activeSub.textContent = step.sub;
+      addBtnText.textContent = step.btn;
+      addBtnChip.textContent = `+${step.qty} ${prod.unit}`;
+    }
+
+    function showReceipt() {
+      const prod = PRODUCTS[currentMode];
+      document.body.classList.add("is-receipt");
+      previewPill.textContent = `COMPLETE · ${prod.name.toUpperCase()}`;
+      receiptInner.innerHTML = `
+        <div class="receipt-head">
+          <h2>${prod.name}</h2>
+          <span>FORMULA SUMMARY</span>
+        </div>
+        <ul class="receipt-list">
+          ${addedSteps.map((s) => `<li><span>${s.name}</span><span>+${s.qty} ${prod.unit}</span></li>`).join("")}
+        </ul>
+        <div class="receipt-note">${prod.note}</div>
+        <div class="receipt-total">
+          <span>Total Blend</span>
+          <span>${currentVolume} ${prod.unit}</span>
+        </div>
+        <button type="button" class="cta-pill" id="placeEnquiryBtn" style="width:100%;justify-content:center;">Send Enquiry →</button>
+      `;
+
+      document.getElementById("placeEnquiryBtn")?.addEventListener("click", startServing);
+    }
+
+    function startServing() {
+      const prod = PRODUCTS[currentMode];
+      document.body.classList.remove("is-receipt");
+      document.body.classList.add("is-serving");
+      backdropWord.textContent = "pure";
+      backdropWord.className = "backdrop-word is-visible is-pure";
+
+      const msg = encodeURIComponent(`Hello Hee Sun team, I built a ${prod.name} formulation (${currentVolume} ${prod.unit}) with: ${addedSteps.map((s) => s.name).join(", ")}.`);
+      receiptInner.innerHTML = `
+        <div class="receipt-head">
+          <h2>BATCH #0427</h2>
+          <span>CRAFTING…</span>
+        </div>
+        <p style="font-size:.84rem;margin:0 0 8px;">Infusing your ${prod.name} botanicals with traditional care.</p>
+        <div class="serving-bar"><div class="serving-bar-fill"></div></div>
+        <div class="enquiry-links">
+          <a href="https://wa.me/91XXXXXXXXXX?text=${msg}" target="_blank" rel="noopener noreferrer" class="primary">WhatsApp Enquiry</a>
+          <a href="mailto:official-email@example.com?subject=${encodeURIComponent("Hee Sun Formula Enquiry")}&body=${msg}">Email</a>
+        </div>
+        <button type="button" class="skip-btn" id="buildAnotherBtn" style="margin:14px auto 0;">Build another ↺</button>
+      `;
+      document.getElementById("buildAnotherBtn")?.addEventListener("click", () => loadMode(currentMode));
+    }
+
+    function executeStep(skip = false) {
+      const prod = PRODUCTS[currentMode];
+      if (isBusy || stepIndex >= prod.steps.length) return;
+      const step = prod.steps[stepIndex];
+
+      if (skip) {
+        stepIndex = prod.steps.length;
+        renderProgress();
+        showReceipt();
+        return;
+      }
+
+      isBusy = true;
+      document.body.classList.add("is-pouring");
+
+      backdropWord.textContent = step.word;
+      backdropWord.style.setProperty("--word-color", step.wordColor);
+      backdropWord.className = "backdrop-word is-visible";
+
+      // Drop botanical into stage
+      const piece = document.createElement("img");
+      piece.src = step.img;
+      piece.alt = step.name;
+      piece.className = "pour-piece is-dropping";
+      piece.style.left = `${step.pos.x}%`;
+      piece.style.top = `${step.pos.y}%`;
+      piece.style.transform = `translate(0, -140px) scale(1.2) rotate(${step.pos.rot}deg)`;
+      pourLayer.appendChild(piece);
+
+      const finishDelay = REDUCED ? 20 : 1200;
+      setTimeout(() => {
+        piece.classList.remove("is-dropping");
+        piece.classList.add("is-settled");
+        piece.style.transform = `rotate(${step.pos.rot}deg)`;
+
+        const prevVol = currentVolume;
+        currentVolume += step.qty;
+        addedSteps.push(step);
+        stepIndex += 1;
+
+        document.body.classList.remove("is-pouring");
+        backdropWord.classList.remove("is-visible");
+        previewPill.textContent = `ADDED · ${step.name.toUpperCase()}`;
+
+        animateVolume(prevVol, currentVolume, prod.unit);
+        renderProgress();
+        renderScale();
+        renderLeaders();
+        renderArcStepper();
+
+        if (stepIndex >= prod.steps.length) {
+          showReceipt();
+        } else {
+          renderActiveCard();
+        }
+        isBusy = false;
+      }, finishDelay);
+    }
+
+    function loadMode(mode) {
+      stopAutoplay();
+      if (mode === "ingredients") {
+        ingredientsView.classList.add("is-visible");
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === "ingredients"));
+        return;
+      }
+
+      ingredientsView.classList.remove("is-visible");
+      currentMode = mode;
+      stepIndex = 0;
+      addedSteps = [];
+      currentVolume = 0;
+      isBusy = false;
+
+      document.body.classList.remove("is-pouring", "is-receipt", "is-serving");
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
+
+      const prod = PRODUCTS[mode];
+      vesselImg.src = prod.vesselImg;
+      vesselImg.alt = `HEE SUN ${prod.name}`;
+      previewPill.textContent = prod.emptyLabel;
+      pourLayer.innerHTML = "";
+      backdropWord.className = "backdrop-word";
+      hudVolume.innerHTML = `0<sup>${prod.unit}</sup>`;
+
+      renderProgress();
+      renderScale();
+      renderLeaders();
+      renderArcStepper();
+      renderActiveCard();
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+      playBtn.classList.remove("is-playing");
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (autoplayTimer) {
+        stopAutoplay();
+        return;
+      }
+      if (stepIndex >= PRODUCTS[currentMode].steps.length) {
+        loadMode(currentMode);
+      }
+      playBtn.classList.add("is-playing");
+      executeStep(false);
+      autoplayTimer = setInterval(() => {
+        if (isBusy) return;
+        if (stepIndex < PRODUCTS[currentMode].steps.length) {
+          executeStep(false);
+        } else {
+          stopAutoplay();
+        }
+      }, 1900);
+    });
+
+    resetBtn.addEventListener("click", () => loadMode(currentMode));
+    addStepBtn.addEventListener("click", () => { stopAutoplay(); executeStep(false); });
+    skipBtn.addEventListener("click", () => { stopAutoplay(); executeStep(true); });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => loadMode(btn.dataset.mode));
+    });
+
+    // Populate shared All Ingredients reference view
+    allIngGrid.innerHTML = ALL_INGREDIENTS_INDEX.map((item) => `
+      <article class="ing-card">
+        <img src="${item.img}" alt="${item.name}" loading="lazy" />
+        <h3>${item.name}</h3>
+        <p>${item.label}</p>
+        <button type="button" class="ing-jump-btn" data-jump="${item.mode}">Build in ${PRODUCTS[item.mode].name} →</button>
+      </article>
+    `).join("");
+
+    allIngGrid.querySelectorAll(".ing-jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => loadMode(btn.dataset.jump));
+    });
+
+    // Mouse-only lerped cursor ring
+    const ring = document.getElementById("cursorRing");
+    let rx = -100, ry = -100, tx = -100, ty = -100;
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX;
+      ty = e.clientY;
+      ring.style.opacity = "1";
+      const overJar = e.target.closest("#vesselStage");
+      ring.classList.toggle("is-over-jar", Boolean(overJar));
+      const nextStep = PRODUCTS[currentMode]?.steps[stepIndex];
+      if (overJar && nextStep) ring.style.borderColor = nextStep.dot;
+      else ring.style.borderColor = "var(--forest)";
+    });
+    function loopCursor() {
+      rx += (tx - rx) * 0.18;
+      ry += (ty - ry) * 0.18;
+      ring.style.left = `${rx}px`;
+      ring.style.top = `${ry}px`;
+      requestAnimationFrame(loopCursor);
+    }
+    loopCursor();
+
+    window.addEventListener("resize", layoutStage);
+    layoutStage();
+    loadMode("oil");
+  </script>
+</body>
+</html>
