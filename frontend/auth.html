@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Sign In &amp; Create Account</title>
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #254D32;
+      --botanical: #526D42;
+      --sage: #A9B99A;
+      --cream: #FAF6ED;
+      --beige: #E9D9BC;
+      --earth: #79583B;
+      --gold: #B99A56;
+      --white: #FFFFFF;
+      --error: #B42318;
+      --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--cream);
+      color: var(--forest);
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; }
+
+    .auth-layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 45% 55%;
+    }
+
+    /* ================= LEFT BOTANICAL PANEL ================= */
+    .auth-visual-panel {
+      position: relative;
+      overflow: hidden;
+      background: var(--forest);
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 48px;
+    }
+
+    .auth-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: gentleZoom 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    .auth-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 42, 27, 0.35) 0%, rgba(20, 42, 27, 0.86) 100%);
+    }
+
+    .auth-visual-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 440px;
+    }
+
+    .auth-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--beige);
+      margin-bottom: 14px;
+    }
+
+    .auth-quote {
+      margin: 0 0 14px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2rem, 3.2vw, 2.85rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--white);
+    }
+
+    .auth-subcopy {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: rgba(250, 246, 237, 0.88);
+    }
+
+    /* ================= RIGHT FORM PANEL ================= */
+    .auth-form-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 28px;
+      background: var(--cream);
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .auth-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--forest);
+    }
+
+    .auth-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+    }
+
+    .auth-brand span {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.1em;
+    }
+
+    .home-link {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--earth);
+      text-decoration: none;
+    }
+
+    .home-link:hover {
+      color: var(--forest);
+      text-decoration: underline;
+    }
+
+    /* Mode Tabs */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(233, 217, 188, 0.45);
+      border: 1px solid rgba(169, 185, 154, 0.4);
+      margin-bottom: 24px;
+    }
+
+    .auth-tab {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: var(--earth);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.28s var(--ease), color 0.28s var(--ease);
+    }
+
+    .auth-tab.is-active {
+      background: var(--forest);
+      color: var(--cream);
+    }
+
+    /* Form Views */
+    .form-view {
+      animation: viewIn 0.36s var(--ease);
+    }
+
+    .form-view[hidden] {
+      display: none;
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-heading {
+      margin: 0 0 6px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .form-lead {
+      margin: 0 0 22px;
+      font-size: 0.92rem;
+      color: rgba(37, 77, 50, 0.78);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--forest);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="tel"],
+    .field input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--beige);
+      background: var(--white);
+      color: var(--forest);
+      font-size: 0.94rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input.has-toggle {
+      padding-right: 54px;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(185, 154, 86, 0.24);
+    }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--earth);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .field-error {
+      display: block;
+      min-height: 16px;
+      font-size: 0.76rem;
+      color: var(--error);
+      margin-top: 4px;
+    }
+
+    .strength-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .strength-bars {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .strength-bar {
+      height: 4px;
+      flex: 1;
+      border-radius: 4px;
+      background: var(--beige);
+      transition: background-color 0.25s ease;
+    }
+
+    .strength-text {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--earth);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 18px;
+      font-size: 0.84rem;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--forest);
+      font-size: 0.84rem;
+    }
+
+    .check-label input {
+      accent-color: var(--forest);
+      width: 16px;
+      height: 16px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--earth);
+      cursor: pointer;
+    }
+
+    .text-link-btn:hover {
+      color: var(--forest);
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--forest);
+      color: var(--cream);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--botanical);
+      box-shadow: 0 8px 20px rgba(37, 77, 50, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(250, 246, 237, 0.35);
+      border-top-color: var(--cream);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .submit-btn.is-loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      color: var(--earth);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--beige);
+    }
+
+    .google-btn {
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--sage);
+      background: var(--white);
+      color: var(--forest);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .google-btn:hover {
+      border-color: var(--forest);
+      background: rgba(233, 217, 188, 0.22);
+    }
+
+    .auth-status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(169, 185, 154, 0.25);
+      border: 1px solid var(--sage);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--forest);
+      display: none;
+    }
+
+    .auth-status.is-visible {
+      display: block;
+    }
+
+    .switch-hint {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: rgba(37, 77, 50, 0.8);
+    }
+
+    @media (max-width: 900px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+      }
+      .auth-visual-panel {
+        min-height: 220px;
+        padding: 28px 22px;
+      }
+      .auth-subcopy {
+        display: none;
+      }
+      .auth-form-panel {
+        padding: 28px 20px 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-bg-img { animation: none; }
+      .form-view { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-layout">
+    <!-- Left Botanical Panel -->
+    <aside class="auth-visual-panel" aria-label="HEE SUN Botanical Heritage">
+      <img src="assets/scene-oil.jpg" alt="HEE SUN Herbal Hair Oil surrounded by botanicals" class="auth-bg-img" />
+      <div class="auth-overlay" aria-hidden="true"></div>
+      <div class="auth-visual-copy">
+        <span class="auth-eyebrow">BOTANICAL HERITAGE • EST. TRADITION</span>
+        <h1 class="auth-quote">Rooted in Nature.<br />Crafted for Hair.</h1>
+        <p class="auth-subcopy">
+          Welcome to the HEE SUN journal and brand portal—where traditional Indian herbs meet mindful modern hair-care rituals.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Right Form Panel -->
+    <main class="auth-form-panel">
+      <div class="auth-container">
+        <div class="auth-top-bar">
+          <a href="index.html" class="auth-brand" aria-label="HEE SUN Home">
+            <img src="assets/logo.png" alt="HEE SUN logo" />
+            <span>HEE SUN</span>
+          </a>
+          <a href="index.html" class="home-link">← Back to Home</a>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication Mode">
+          <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginView">Sign In</button>
+          <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="registerView">Create Account</button>
+        </div>
+
+        <!-- SIGN IN VIEW -->
+        <section id="loginView" class="form-view" role="tabpanel" aria-labelledby="tabLogin">
+          <h2 class="form-heading">Welcome back</h2>
+          <p class="form-lead">Sign in to access your HEE SUN preferences and enquiries.</p>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="loginEmail">Email Address</label>
+              <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="email" />
+              <span class="field-error" id="errLoginEmail"></span>
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="loginPassword" class="has-toggle" required minlength="6" placeholder="Enter your password" autocomplete="current-password" />
+                <button type="button" class="toggle-pw-btn" data-target="loginPassword" aria-pressed="false">Show</button>
+              </div>
+              <span class="field-error" id="errLoginPassword"></span>
+            </div>
+
+            <div class="row-between">
+              <label class="check-label">
+                <input type="checkbox" id="rememberMe" />
+                <span>Remember me</span>
+              </label>
+              <button type="button" class="text-link-btn" id="forgotPwBtn">Forgot password?</button>
+            </div>
+
+            <button type="submit" class="submit-btn" id="loginSubmitBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Sign In</span>
+            </button>
+          </form>
+
+          <div class="divider">OR</div>
+
+          <button type="button" class="google-btn" id="googleAuthBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3.1C3.1 21.3 7.2 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.1 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.1C.4 8.3 0 10.1 0 12s.4 3.7 1.1 5.3l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.2 0 3.1 2.7 1.1 6.7l4 3.1c1-2.9 3.7-5 6.9-5z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <p class="switch-hint">
+            New to HEE SUN? <button type="button" class="text-link-btn js-switch-mode" data-mode="register">Create an account</button>
+          </p>
+        </section>
+
+        <!-- CREATE ACCOUNT VIEW -->
+        <section id="registerView" class="form-view" role="tabpanel" aria-labelledby="tabRegister" hidden>
+          <h2 class="form-heading">Create your account</h2>
+          <p class="form-lead">Join the HEE SUN botanical community.</p>
+
+          <form id="registerForm" novalidate>
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <input type="text" id="regName" required minlength="2" placeholder="Your full name" autocomplete="name" />
+              <span class="field-error" id="errRegName"></span>
+            </div>
+
+            <div class="field">
+              <label for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" required placeholder="you@example.com" autocomplete="email" />
+              <span class="field-error" id="errRegEmail"></span>
+            </div>
+
+            <div class="field">
+              <label for="regPhone">Phone Number (Optional)</label>
+              <input type="tel" id="regPhone" placeholder="+91 98765 43210" autocomplete="tel" />
+              <span class="field-error" id="errRegPhone"></span>
+            </div>
+
+            <div class="field">
+              <label for="regPassword">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="regPassword" class="has-toggle" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password" />
+                <button type="button" class="toggle-pw-btn" data-target="regPassword" aria-pressed="false">Show</button>
+              </div>
+              <div class="strength-row" aria-live="polite">
+                <div class="strength-bars" aria-hidden="true">
+                  <span class="strength-bar" id="sb1"></span>
+                  <span class="strength-bar" id="sb2"></span>
+                  <span class="strength-bar" id="sb3"></span>
+                </div>
+                <span class="strength-text" id="strengthLabel">Strength</span>
+              </div>
+              <span class="field-error" id="errRegPassword"></span>
+            </div>
+
+            <div class="field">
+              <label for="regConfirm">Confirm Password</label>
+              <div class="input-wrap">
+                <input type="password" id="regConfirm" class="has-toggle" required placeholder="Re-enter password" autocomplete="new-password" />
+                <button type="button" class="toggle-pw-btn" data-target="regConfirm" aria-pressed="false">Show</button>
+              </div>
+              <span class="field-error" id="errRegConfirm"></span>
+            </div>
+
+            <div class="field" style="margin-bottom: 18px;">
+              <label class="check-label">
+                <input type="checkbox" id="agreeTerms" required />
+                <span>I agree to the Terms &amp; Privacy Policy</span>
+              </label>
+              <span class="field-error" id="errAgree"></span>
+            </div>
+
+            <button type="submit" class="submit-btn" id="regSubmitBtn">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Create Account</span>
+            </button>
+          </form>
+
+          <p class="switch-hint">
+            Already have an account? <button type="button" class="text-link-btn js-switch-mode" data-mode="login">Sign in</button>
+          </p>
+        </section>
+
+        <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* Cleanly separated auth handler (ready to wire to Firebase/Supabase/API) */
+    const authService = {
+      async signIn(email, password) {
+        try {
+          const res = await fetch("/api/admin/temp-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+          });
+          const body = await res.json().catch(() => null);
+          if (res.ok && body?.ok) {
+            window.location.href = "/admin";
+            return { ok: true, message: "Signed in. Redirecting to dashboard..." };
+          }
+          return { ok: false, message: body?.error?.message || "Invalid email or password." };
+        } catch {
+          return { ok: false, message: "Unable to reach the backend server. Make sure 'npm start' is running." };
+        }
+      },
+      async register(name, email) {
+        await new Promise((r) => setTimeout(r, 650));
+        return { ok: false, message: `Account details validated for ${name} (${email}). Connect your backend auth provider in authService.register() to persist registration.` };
+      },
+      async googleSignIn() {
+        return { ok: false, message: "Connect Google OAuth / Firebase Auth in authService.googleSignIn() to enable Google sign-in." };
+      },
+      async resetPassword(email) {
+        return { ok: false, message: email ? `Connect your auth provider to send a password reset link to ${email}.` : "Enter your email address above first, then click Forgot password." };
+      }
+    };
+
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const loginView = document.getElementById("loginView");
+    const registerView = document.getElementById("registerView");
+    const authStatus = document.getElementById("authStatus");
+
+    function setStatus(msg) {
+      authStatus.textContent = msg;
+      authStatus.classList.toggle("is-visible", Boolean(msg));
+    }
+
+    function switchMode(mode) {
+      const isLogin = mode === "login";
+      tabLogin.classList.toggle("is-active", isLogin);
+      tabLogin.setAttribute("aria-selected", String(isLogin));
+      tabRegister.classList.toggle("is-active", !isLogin);
+      tabRegister.setAttribute("aria-selected", String(!isLogin));
+      loginView.hidden = !isLogin;
+      registerView.hidden = isLogin;
+      setStatus("");
+    }
+
+    tabLogin.addEventListener("click", () => switchMode("login"));
+    tabRegister.addEventListener("click", () => switchMode("register"));
+    document.querySelectorAll(".js-switch-mode").forEach((b) => {
+      b.addEventListener("click", () => switchMode(b.dataset.mode));
+    });
+
+    // Show/hide password toggles
+    document.querySelectorAll(".toggle-pw-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.textContent = showing ? "Show" : "Hide";
+        btn.setAttribute("aria-pressed", String(!showing));
+      });
+    });
+
+    // Password strength indicator
+    const regPassword = document.getElementById("regPassword");
+    const strengthLabel = document.getElementById("strengthLabel");
+    const bars = [document.getElementById("sb1"), document.getElementById("sb2"), document.getElementById("sb3")];
+
+    regPassword.addEventListener("input", () => {
+      const val = regPassword.value;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val) && val.length >= 10) score++;
+
+      const colors = ["#B42318", "#B99A56", "#254D32"];
+      const labels = ["Weak", "Fair", "Strong"];
+      bars.forEach((b, i) => {
+        b.style.backgroundColor = i < score ? colors[score - 1] : "var(--beige)";
+      });
+      strengthLabel.textContent = val ? labels[Math.max(0, score - 1)] : "Strength";
+    });
+
+    // Login submit
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginSubmitBtn");
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail");
+      const pw = document.getElementById("loginPassword");
+      const eEmail = !email.value.trim() ? "Email is required." : !email.validity.valid ? "Enter a valid email address." : "";
+      const ePw = pw.value.length < 6 ? "Password must be at least 6 characters." : "";
+      document.getElementById("errLoginEmail").textContent = eEmail;
+      document.getElementById("errLoginPassword").textContent = ePw;
+      if (eEmail || ePw) return;
+
+      loginBtn.disabled = true;
+      loginBtn.classList.add("is-loading");
+      const res = await authService.signIn(email.value.trim(), pw.value);
+      loginBtn.disabled = false;
+      loginBtn.classList.remove("is-loading");
+      setStatus(res.message);
+    });
+
+    // Register submit
+    const registerForm = document.getElementById("registerForm");
+    const regBtn = document.getElementById("regSubmitBtn");
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName");
+      const email = document.getElementById("regEmail");
+      const phone = document.getElementById("regPhone");
+      const pw = document.getElementById("regPassword");
+      const conf = document.getElementById("regConfirm");
+      const agree = document.getElementById("agreeTerms");
+
+      const errs = {
+        errRegName: name.value.trim().length < 2 ? "Please enter your full name." : "",
+        errRegEmail: !email.validity.valid ? "Enter a valid email address." : "",
+        errRegPhone: phone.value.trim() && !/^[0-9+\-\s()]{7,20}$/.test(phone.value.trim()) ? "Enter a valid phone number." : "",
+        errRegPassword: pw.value.length < 8 ? "Password must be at least 8 characters." : "",
+        errRegConfirm: conf.value !== pw.value ? "Passwords do not match." : "",
+        errAgree: !agree.checked ? "Please agree to the Terms & Privacy Policy." : ""
+      };
+      Object.entries(errs).forEach(([id, msg]) => { document.getElementById(id).textContent = msg; });
+      if (Object.values(errs).some(Boolean)) return;
+
+      regBtn.disabled = true;
+      regBtn.classList.add("is-loading");
+      const res = await authService.register(name.value.trim(), email.value.trim());
+      regBtn.disabled = false;
+      regBtn.classList.remove("is-loading");
+      setStatus(res.message);
+    });
+
+    document.getElementById("googleAuthBtn").addEventListener("click", async () => {
+      const res = await authService.googleSignIn();
+      setStatus(res.message);
+    });
+
+    document.getElementById("forgotPwBtn").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      const res = await authService.resetPassword(email);
+      setStatus(res.message);
+    });
+  </script>
+</body>
+</html>

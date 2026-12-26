@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Ingredients — HEE SUN</title>
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .ing-cinema-stage {
+      padding: 108px 0 64px;
+      background: linear-gradient(180deg, #254D32 0%, #375E40 100%);
+      color: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+    .cinema-backdrop-word {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(3.5rem, 11vw, 9.5rem);
+      white-space: nowrap;
+      color: rgba(250, 246, 237, 0.08);
+      pointer-events: none;
+      user-select: none;
+    }
+    .stage-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+      position: relative;
+      z-index: 2;
+    }
+    .stage-tab {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 246, 237, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-family: "DM Mono", monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .stage-tab.is-active {
+      background: var(--cream);
+      color: var(--forest);
+      border-color: var(--cream);
+      font-weight: 600;
+    }
+    .stage-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .stage-media-box {
+      border-radius: 22px;
+      overflow: hidden;
+      background: #17301F;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 28px 60px rgba(10, 22, 14, 0.38);
+      position: relative;
+    }
+    .stage-media-box video,
+    .stage-media-box img.stage-poster-fallback {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Replace bottom-right Gemini sparkle with HEE SUN logo.png */
+    .video-brand-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 5;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(250, 246, 237, 0.94);
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+    }
+    .video-brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+    .stage-info h1 {
+      margin: 0 0 10px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      font-weight: 400;
+      color: var(--white);
+      line-height: 1.06;
+    }
+    .stage-info p {
+      margin: 0 0 20px;
+      line-height: 1.68;
+      color: rgba(250, 246, 237, 0.9);
+    }
+    .stage-secret-tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(185, 154, 86, 0.22);
+      border: 1px solid rgba(185, 154, 86, 0.55);
+      font-family: "DM Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: var(--beige);
+      margin-bottom: 14px;
+    }
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-cream {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--cream);
+      color: var(--forest);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .btn-cream:hover {
+      background: var(--gold);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+    .btn-ghost-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 246, 237, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .btn-ghost-light:hover {
+      background: rgba(250, 246, 237, 0.18);
+    }
+
+    /* Below Video: Official Formulation Poster for Selected Product */
+    .active-poster-band {
+      padding: 64px 0 36px;
+      background: #F1E9D8;
+    }
+    .active-poster-frame {
+      max-width: 1080px;
+      margin: 0 auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid rgba(121, 88, 59, 0.16);
+      box-shadow: 0 22px 48px rgba(37, 77, 50, 0.12);
+    }
+    .active-poster-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .stage-grid { grid-template-columns: 1fr; }
+      .video-brand-badge { width: 42px; height: 42px; right: 8px; bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="42" height="42" />
+        <span class="brand-wordmark">HEE SUN</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="product.html?item=oil" class="nav-link">Hair Oil</a>
+        <a href="product.html?item=powder" class="nav-link">Shikakai Powder</a>
+        <a href="product.html?item=shampoo" class="nav-link">Shikakai Shampoo</a>
+        <a href="ingredients.html" class="nav-link is-active">All Ingredients</a>
+        <a href="story.html" class="nav-link">Our Story</a>
+      </nav>
+      <div class="header-actions">
+        <a href="index.html#contact" class="nav-cta">CONTACT US</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Selected Product Video Stage -->
+    <section class="ing-cinema-stage" aria-label="Formulation Video Showcase">
+      <div class="cinema-backdrop-word" id="stageBackdropWord">THE GOODNESS OF NATURE</div>
+      <div class="container">
+        <div class="stage-tabs" role="tablist" aria-label="Select HEE SUN Formulation">
+          <button type="button" class="stage-tab is-active" data-tab="oil" role="tab" aria-selected="true">HAIR OIL</button>
+          <button type="button" class="stage-tab" data-tab="powder" role="tab" aria-selected="false">SHIKAKAI POWDER</button>
+          <button type="button" class="stage-tab" data-tab="shampoo" role="tab" aria-selected="false">SHIKAKAI SHAMPOO</button>
+        </div>
+
+        <div class="stage-grid">
+          <div class="stage-media-box">
+            <div id="stageMediaBox" style="width:100%;height:100%;"></div>
+          </div>
+          <div class="stage-info">
+            <span class="stage-secret-tag" id="stageSecretTag">22+ SECRET INGREDIENTS</span>
+            <h1 id="stageTitle">HERBAL HAIR OIL</h1>
+            <p id="stageDesc"></p>
+            <div class="stage-actions">
+              <button type="button" class="btn-cream" id="replayStageBtn">Replay Animation ↺</button>
+              <a href="index.html#contact" class="btn-ghost-light">Contact Us</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Below Video: Selected Product's Official Ingredient Poster -->
+    <section class="active-poster-band" aria-label="Selected Formulation Ingredient Poster">
+      <div class="container">
+        <header class="section-header" style="margin-bottom: 28px;">
+          <span class="section-eyebrow">INGREDIENT CHART</span>
+          <h2 class="section-title" id="posterSectionTitle">Herbal Hair Oil — Botanical Guide</h2>
+        </header>
+        <div class="active-poster-frame">
+          <img src="assets/poster-oil.jpg" alt="HEE SUN Formulation Ingredient Guide" id="activePosterImg" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Below Poster: Individual Ingredient Cards & Details for Selected Product -->
+    <section id="ingredients" class="section-ingredients">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-eyebrow">BOTANICAL DETAILS</span>
+          <h2 class="section-title" id="ingSectionTitle">Herbal Hair Oil Ingredients</h2>
+          <p class="section-subtitle">Click any botanical below to inspect its traditional role in this formulation.</p>
+        </header>
+
+        <div class="ingredients-grid" id="ingredientsGrid"></div>
+
+        <div class="secret-blend-note">
+          <div class="secret-badge">HEE SUN HERITAGE BLEND</div>
+          <p id="secretNoteText">
+            Alongside these highlighted botanicals, HEE SUN Herbal Hair Oil incorporates <strong>22+ secret ingredients</strong> — preserved as an undisclosed traditional blend.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 0;">
+      <p>© 2026 HEE SUN. Display-only brand presentation. <a href="index.html" style="text-decoration:underline;">Return to Home</a></p>
+    </div>
+  </footer>
+
+  <dialog id="detailDialog" class="detail-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-card">
+      <button type="button" class="dialog-close" id="dialogCloseBtn" aria-label="Close modal">✕</button>
+      <div class="dialog-body" id="dialogBody"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const MEDIA_MANIFEST = {
+      oil: {
+        backdrop: "THE GOODNESS OF NATURE",
+        title: "HERBAL HAIR OIL",
+        secret: "22+ SECRET INGREDIENTS",
+        desc: "Coconut oil base infused with Karisalankanni, Amla, Neelavari, Maruthani, Marigold, Small Red Onion, Paneer Rose, Red Hibiscus / Sembaruthi, Aloe Vera, Karunjeeragam, Neem Leaves, and Tulsi.",
+        video: "assets/videos/hee-sun-hair-oil.mp4",
+        poster: "assets/scene-oil.jpg",
+        guidePoster: "assets/poster-oil.jpg",
+        posterTitle: "Herbal Hair Oil — Botanical Guide",
+        ingTitle: "Herbal Hair Oil Ingredients",
+        secretNote: "Alongside these highlighted botanicals, HEE SUN Herbal Hair Oil incorporates <strong>22+ secret ingredients</strong> — preserved as an undisclosed traditional blend."
+      },
+      powder: {
+        backdrop: "THE POWER OF HERBS",
+        title: "SHIKAKAI POWDER",
+        secret: "24+ SECRET INGREDIENTS",
+        desc: "Shikakai foundation blended with Amla, Kapoga Srisi, Neem, Arappu, Pachai Payaru, Rice, Vetiver, Poondhi Kottai / Soapnut, Poolankilangu, Maruthani, Magilam Flower, Avaram Flower, and Paneer Rose.",
+        video: "assets/videos/hee-sun-shikakai-powder.mp4",
+        poster: "assets/scene-powder.jpg",
+        guidePoster: "assets/poster-powder.jpg",
+        posterTitle: "Herbal Shikakai Powder — Botanical Guide",
+        ingTitle: "Herbal Shikakai Powder Ingredients",
+        secretNote: "Alongside these highlighted botanicals, HEE SUN Herbal Shikakai Powder incorporates <strong>24+ secret ingredients</strong> — crafted for natural foaming with zero sticky residue."
+      },
+      shampoo: {
+        backdrop: "FROM HERBS TO CARE",
+        title: "HERBAL SHIKAKAI SHAMPOO",
+        secret: "24+ SECRET INGREDIENTS",
+        desc: "Shikakai foundation paired with the 14-item botanical set including Amla, Kapoga Srisi, Neem, Arappu, Pachai Payaru, Rice, Vetiver, Soapnut, Poolankilangu, Maruthani, Magilam Flower, Avaram Flower, and Paneer Rose.",
+        video: "assets/videos/hee-sun-shikakai-shampoo.mp4",
+        poster: "assets/scene-shampoo.jpg",
+        guidePoster: "assets/poster-shampoo.jpg",
+        posterTitle: "Herbal Shikakai Shampoo — Botanical Guide",
+        ingTitle: "Herbal Shikakai Shampoo Ingredients",
+        secretNote: "Alongside these highlighted botanicals, HEE SUN Herbal Shikakai Shampoo incorporates <strong>24+ secret ingredients</strong> — 100% natural, paraben &amp; sulphate free."
+      }
+    };
+
+    const INGREDIENTS_DATA = [
+      { name: "Sembaruthi (Hibiscus)", botanical: "Hibiscus rosa-sinensis", img: "assets/ing-hibiscus.png", categories: ["oil", "powder", "shampoo"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Revered in traditional Indian hair-care rituals for softening strands and lending natural lustre." },
+      { name: "Amla (Indian Gooseberry)", botanical: "Phyllanthus emblica", img: "assets/ing-amla.png", categories: ["oil", "powder", "shampoo"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "A classic Ayurvedic fruit valued for centuries in scalp nourishment and root conditioning." },
+      { name: "Shikakai Pods", botanical: "Senegalia rugata", img: "assets/ing-shikakai.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Known traditionally as 'fruit for the hair', producing a gentle, natural botanical foam." },
+      { name: "Neem Leaves", botanical: "Azadirachta indica", img: "assets/ing-neem.png", categories: ["oil", "powder", "shampoo"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Used in traditional herbal blends to keep the scalp feeling clean, cool, and balanced." },
+      { name: "Small Red Onion", botanical: "Allium cepa var. aggregatum", img: "assets/ing-onion.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "A staple in traditional oil infusions, valued for invigorating the scalp during oil massage." },
+      { name: "Aloe Vera (Kattralai)", botanical: "Aloe barbadensis", img: "assets/ing-aloevera.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Cooling botanical gel traditionally blended to soothe the scalp and hydrate dry hair." },
+      { name: "Paneer Rose", botanical: "Rosa damascena", img: "assets/ing-rose.png", categories: ["oil", "powder", "shampoo"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Fragrant petals prized in Indian rituals for their soothing aroma and gentle conditioning." },
+      { name: "Karisalankanni", botanical: "Eclipta prostrata", img: "assets/ing-karisalankanni.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Also known as Bhringraj, widely celebrated in traditional Indian hair oils." },
+      { name: "Vetiver (Vettiveru)", botanical: "Chrysopogon zizanioides", img: "assets/ing-vetiver.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Aromatic cooling roots that leave hair feeling fresh and naturally fragrant after rinsing." },
+      { name: "Maruthani (Henna Leaves)", botanical: "Lawsonia inermis", img: "assets/ing-maruthani.png", categories: ["oil", "powder", "shampoo"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Traditional cooling leaf included in both herbal oils and shikakai cleansing blends." },
+      { name: "Coconut Oil", botanical: "Cocos nucifera", img: "assets/ing-coconut.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Cold-pressed coconut oil foundation carrying herbal infusions deep into the scalp." },
+      { name: "Tulsi (Holy Basil)", botanical: "Ocimum tenuiflorum", img: "assets/ing-tulsi.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Sacred aromatic herb valued in Indian hair-care traditions for scalp freshness." },
+      { name: "Poondhi Kottai (Soapnut)", botanical: "Sapindus mukorossi", img: "assets/ing-soapnut.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Natural saponin-rich fruit shells that create a gentle, soap-free botanical lather." },
+      { name: "Avaram Poov", botanical: "Senna auriculata", img: "assets/ing-avaram.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Golden traditional blossom included in herbal wash blends for softness and sheen." },
+      { name: "Karunjeeragam", botanical: "Nigella sativa", img: "assets/ing-karunjeeragam.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Prized black seeds infused into HEE SUN Herbal Hair Oil alongside 22+ secret ingredients." },
+      { name: "Natural Shikakai Foam", botanical: "Botanical Lather Blend", img: "assets/ing-foam.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fine, natural botanical lather that rinses away cleanly with zero sticky residue." },
+      { name: "Neela Avuri (Indigo)", botanical: "Indigofera tinctoria", img: "assets/ing-neela-avuri.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Deep green indigo leaves traditionally steeped in herbal hair oils." },
+      { name: "Marigulandhu (Sweet Marjoram)", botanical: "Origanum majorana", img: "assets/ing-marigulandhu.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Aromatic small green herbal leaves infused into HEE SUN Herbal Hair Oil." },
+      { name: "Kapoga Srisi", botanical: "Psoralea corylifolia", img: "assets/ing-kapoga-srisi.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fragrant dark seeds included in traditional Shikakai hair wash formulations." },
+      { name: "Arapu", botanical: "Albizia amara", img: "assets/ing-arapu.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fine herbal green leaf powder valued for gentle, conditioning hair cleansing." },
+      { name: "Pacha Pairu (Green Gram)", botanical: "Vigna radiata", img: "assets/ing-pacha-pairu.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Whole small green moong beans milled for natural slip and softness." },
+      { name: "Rice", botanical: "Oryza sativa", img: "assets/ing-rice.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Raw husked white rice grains blended to leave hair smooth after rinsing." },
+      { name: "Pulangkelangu (White Turmeric)", botanical: "Curcuma zedoaria", img: "assets/ing-pulangkelangu.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Dried aromatic rhizome slices prized for traditional scalp care and natural fragrance." },
+      { name: "Mahalam Poov (Spanish Cherry)", botanical: "Mimusops elengi", img: "assets/ing-mahalam-poov.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fragrant cream-yellow blossoms lending a delicate traditional aroma." }
+    ];
+
+    const stageMediaBox = document.getElementById("stageMediaBox");
+    const stageBackdropWord = document.getElementById("stageBackdropWord");
+    const stageSecretTag = document.getElementById("stageSecretTag");
+    const stageTitle = document.getElementById("stageTitle");
+    const stageDesc = document.getElementById("stageDesc");
+    const activePosterImg = document.getElementById("activePosterImg");
+    const posterSectionTitle = document.getElementById("posterSectionTitle");
+    const ingSectionTitle = document.getElementById("ingSectionTitle");
+    const secretNoteText = document.getElementById("secretNoteText");
+    const replayBtn = document.getElementById("replayStageBtn");
+    const grid = document.getElementById("ingredientsGrid");
+    const dialog = document.getElementById("detailDialog");
+    const dialogBody = document.getElementById("dialogBody");
+    const dialogClose = document.getElementById("dialogCloseBtn");
+
+    dialogClose?.addEventListener("click", () => dialog.close());
+    dialog?.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+    function renderProductIngredients(productKey) {
+      const items = INGREDIENTS_DATA.filter((item) => item.categories.includes(productKey));
+      grid.innerHTML = items.map((item) => `
+        <article class="ingredient-card" tabindex="0" role="button" aria-label="View details for ${item.name}">
+          <div class="ingredient-img-wrap">
+            <img src="${item.img}" alt="${item.name}" loading="lazy" />
+          </div>
+          <h3>${item.name}</h3>
+          <p class="ingredient-botanical-sub">${item.botanical}</p>
+          <div class="ingredient-tags">
+            ${item.products.map((p) => `<span class="ingredient-tag">${p}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".ingredient-card").forEach((card, idx) => {
+        const item = items[idx];
+        const showDetail = () => {
+          dialogBody.innerHTML = `
+            <div class="dialog-hero">
+              <img src="${item.img}" alt="${item.name}" />
+              <div>
+                <h2 id="dialogTitle">${item.name}</h2>
+                <p class="ingredient-botanical-sub">${item.botanical}</p>
+              </div>
+            </div>
+            <p>${item.desc}</p>
+            <p><strong>Featured in:</strong> ${item.products.join(", ")}</p>
+          `;
+          dialog.showModal();
+        };
+        card.addEventListener("click", showDetail);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDetail(); }
+        });
+      });
+    }
+
+    function selectExperience(key) {
+      const m = MEDIA_MANIFEST[key] || MEDIA_MANIFEST.oil;
+      document.querySelectorAll(".stage-tab").forEach((t) => {
+        const on = t.dataset.tab === key;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+
+      stageBackdropWord.textContent = m.backdrop;
+      stageSecretTag.textContent = m.secret;
+      stageTitle.textContent = m.title;
+      stageDesc.textContent = m.desc;
+
+      stageMediaBox.innerHTML = `
+        <video id="stageVideo" ${REDUCED ? "" : "autoplay"} muted loop playsinline preload="metadata" poster="${m.poster}" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <source src="${m.video}" type="video/mp4" />
+        </video>
+      `;
+
+      // Update Poster & Ingredients below to match selected tab
+      activePosterImg.src = m.guidePoster;
+      activePosterImg.alt = m.posterTitle;
+      posterSectionTitle.textContent = m.posterTitle;
+      ingSectionTitle.textContent = m.ingTitle;
+      secretNoteText.innerHTML = m.secretNote;
+      renderProductIngredients(key);
+    }
+
+    document.querySelectorAll(".stage-tab").forEach((btn) => {
+      btn.addEventListener("click", () => selectExperience(btn.dataset.tab));
+    });
+
+    replayBtn.addEventListener("click", () => {
+      const v = document.getElementById("stageVideo");
+      if (v) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      }
+    });
+
+    new IntersectionObserver((entries) => {
+      const v = document.getElementById("stageVideo");
+      if (!v || REDUCED) return;
+      if (entries[0].isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.2 }).observe(stageMediaBox);
+
+    const urlFilter = new URLSearchParams(window.location.search).get("filter");
+    selectExperience(MEDIA_MANIFEST[urlFilter] ? urlFilter : "oil");
+  </script>
+</body>
+</html>

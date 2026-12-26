@@ -5,8 +5,8 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
    ========================================================= */
 const SLIDE_PILLS = [
   "Keeps body heat balanced — helps address dandruff, lice & hairfall • 32+ Natural Ingredients",
-  "Natural foaming ingredients — zero residue, no sticky particles • 200 g • 24+ Secret Ingredients",
-  "100% Natural • Paraben & Sulphate Free • Pair with Hee Sun Hair Oil • 250 ml"
+  "Natural foaming ingredients — zero residue, no sticky particles • 24+ Secret Ingredients",
+  "100% Natural • Paraben & Sulphate Free • Pair with Hee Sun Hair Oil"
 ];
 
 const COVER_KEYS = [
@@ -120,8 +120,8 @@ function initHeroSlider() {
     updateTabLine();
   }
 
-  function updateTabLine() {
-    const activeTab = tabs[currentIndex];
+  function updateTabLine(index = currentIndex) {
+    const activeTab = tabs[index];
     if (!activeTab || !tabLine) return;
     tabLine.style.width = `${activeTab.offsetWidth}px`;
     tabLine.style.transform = `translateX(${activeTab.offsetLeft}px)`;
@@ -152,7 +152,7 @@ function initHeroSlider() {
       if (active) tab.setAttribute("aria-current", "true");
       else tab.removeAttribute("aria-current");
     });
-    updateTabLine();
+    updateTabLine(index);
     if (pillEl) {
       pillEl.textContent = SLIDE_PILLS[index] || "";
     }
@@ -293,6 +293,7 @@ function initHeroSlider() {
   function runOpeningSequence() {
     layoutHeroWords();
     updateScale();
+    syncTabs(0);
 
     if (REDUCED_MOTION) {
       uiRises.forEach((el) => el.classList.remove("is-hidden"));
@@ -690,6 +691,7 @@ function initIngredientsAndModals() {
       const cardImg = card.querySelector(".ingredient-img-wrap img");
 
       const showDetail = () => {
+        const targetMode = item.categories.includes("oil") ? "oil" : "shampoo";
         openDialog(`
           <div class="dialog-hero">
             <img src="${item.img}" alt="${item.name}" />
@@ -700,6 +702,9 @@ function initIngredientsAndModals() {
           </div>
           <p>${item.desc}</p>
           <p><strong>Featured in:</strong> ${item.products.join(", ")}</p>
+          <div style="margin-top:18px;">
+            <a href="builder.html?mode=${targetMode}" class="btn-primary">Watch Continuous Pour in Formula Builder →</a>
+          </div>
         `);
       };
 
@@ -879,9 +884,27 @@ function initSiteChrome() {
   });
 }
 
+function initViewportVideos() {
+  const vids = Array.from(document.querySelectorAll(".js-viewport-video"));
+  if (vids.length === 0) return;
+  if (REDUCED_MOTION) {
+    vids.forEach((v) => { v.removeAttribute("autoplay"); v.pause(); });
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const v = entry.target;
+      if (entry.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, { threshold: 0.25 });
+  vids.forEach((v) => io.observe(v));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initHeroSlider();
   initBotanicalWorld();
   initIngredientsAndModals();
+  initViewportVideos();
   initSiteChrome();
 });

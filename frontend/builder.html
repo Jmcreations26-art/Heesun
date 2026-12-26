@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Formula Builder</title>
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .builder-hero {
+      padding: 96px 0 56px;
+      background: linear-gradient(180deg, #254D32 0%, #375E40 100%);
+      color: var(--cream);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Same Product Ribbon (Hair Oil | Shikakai Powder | Shikakai Shampoo) */
+    .ribbon-tabs-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .ribbon-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 48px;
+      padding-bottom: 10px;
+    }
+
+    .ribbon-tab {
+      background: none;
+      border: 0;
+      padding: 6px 2px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.76);
+      text-shadow: 0 1px 6px rgba(40, 30, 15, 0.25);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .ribbon-tab:hover,
+    .ribbon-tab.is-active {
+      color: #FFFFFF;
+    }
+
+    .ribbon-tab-line {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: #FFFFFF;
+      border-radius: 2px;
+      transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1), width 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .builder-video-card {
+      max-width: 1040px;
+      margin: 0 auto;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #17301F;
+      box-shadow: 0 28px 64px rgba(10, 22, 14, 0.42);
+      aspect-ratio: 16 / 9;
+      position: relative;
+    }
+
+    .builder-video-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-brand-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 5;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(250, 246, 237, 0.94);
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+    }
+
+    .video-brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .builder-video-meta {
+      max-width: 1040px;
+      margin: 24px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .builder-video-meta h1 {
+      margin: 0 0 4px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+      font-weight: 400;
+      color: var(--white);
+    }
+
+    .builder-video-meta p {
+      margin: 0;
+      color: rgba(250, 246, 237, 0.88);
+      max-width: 660px;
+      font-size: 0.95rem;
+    }
+
+    .builder-video-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-cream {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--cream);
+      color: var(--forest);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-cream:hover {
+      background: var(--gold);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 246, 237, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(250, 246, 237, 0.18);
+    }
+
+    @media (max-width: 720px) {
+      .ribbon-tabs {
+        gap: 12px 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .ribbon-tab {
+        font-size: 0.9rem;
+        min-height: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Same Top Navigation Ribbon -->
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="42" height="42" />
+        <span class="brand-wordmark">HEE SUN</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#products" class="nav-link">Our Products</a>
+        <a href="ingredients.html" class="nav-link">Ingredients</a>
+        <a href="story.html" class="nav-link">Our Story</a>
+        <a href="index.html#ritual" class="nav-link">How to Use</a>
+        <a href="builder.html" class="nav-link is-active">Formula Builder</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="index.html#contact" class="nav-cta">CONTACT US</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+    <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="index.html#products" class="mobile-nav-link">Our Products</a>
+      <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
+      <a href="story.html" class="mobile-nav-link">Our Story</a>
+      <a href="index.html#ritual" class="mobile-nav-link">How to Use</a>
+      <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
+      <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+      <a href="index.html#contact" class="mobile-nav-cta">CONTACT US</a>
+    </nav>
+  </div>
+
+  <main>
+    <!-- Video Stage with Same Product Ribbon -->
+    <section class="builder-hero" aria-label="HEE SUN Formula Builder Video Showcase">
+      <div class="container">
+        <div class="ribbon-tabs-wrap">
+          <div class="ribbon-tabs" role="tablist" aria-label="Select HEE SUN Product">
+            <button type="button" class="ribbon-tab is-active" role="tab" aria-selected="true" data-product="oil">Hair Oil</button>
+            <button type="button" class="ribbon-tab" role="tab" aria-selected="false" data-product="powder">Shikakai Powder</button>
+            <button type="button" class="ribbon-tab" role="tab" aria-selected="false" data-product="shampoo">Shikakai Shampoo</button>
+            <span class="ribbon-tab-line" id="ribbonTabLine"></span>
+          </div>
+        </div>
+
+        <div class="builder-video-card" id="builderVideoCard">
+          <video id="builderVideo" autoplay muted loop playsinline preload="metadata" poster="assets/scene-oil.jpg">
+            <source src="assets/videos/hee-sun-hair-oil.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        <div class="builder-video-meta">
+          <div>
+            <h1 id="builderTitle">HEE SUN Herbal Hair Oil</h1>
+            <p id="builderDesc">Coconut oil base infused with Karisalankanni, Amla, Neelavari, Maruthani, Marigold, Small Red Onion, Paneer Rose, Red Hibiscus, Aloe Vera, Karunjeeragam, Neem Leaves, Tulsi &amp; 22+ secret ingredients.</p>
+          </div>
+          <div class="builder-video-actions">
+            <button type="button" class="btn-cream" id="replayVideoBtn">Replay Video ↺</button>
+            <a href="index.html#contact" class="btn-ghost-light">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingredients Section Right After the Video -->
+    <section id="ingredients" class="section-ingredients">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-eyebrow">BOTANICAL INGREDIENTS</span>
+          <h2 class="section-title">Ingredients in This Formulation</h2>
+          <p class="section-subtitle">Explore every botanical from your shared ingredient sheets. Switching products above automatically highlights its formulation ingredients below.</p>
+        </header>
+
+        <div class="ingredient-filters" role="tablist" aria-label="Filter botanical ingredients">
+          <button type="button" class="filter-btn" data-filter="all" role="tab" aria-selected="false">All Ingredients</button>
+          <button type="button" class="filter-btn is-active" data-filter="oil" role="tab" aria-selected="true">Hair Oil</button>
+          <button type="button" class="filter-btn" data-filter="powder" role="tab" aria-selected="false">Shikakai Powder</button>
+          <button type="button" class="filter-btn" data-filter="shampoo" role="tab" aria-selected="false">Shikakai Shampoo</button>
+          <button type="button" class="filter-btn" data-filter="shared" role="tab" aria-selected="false">Shared Ingredients</button>
+        </div>
+
+        <div class="ingredients-grid" id="ingredientsGrid"></div>
+
+        <div class="secret-blend-note">
+          <div class="secret-badge">HEE SUN HERITAGE BLEND</div>
+          <p>
+            Alongside our highlighted botanicals, HEE SUN Herbal Hair Oil incorporates <strong>22+ secret ingredients</strong>, and our Shikakai Powder &amp; Shampoo incorporate <strong>24+ secret ingredients</strong> — kept undisclosed to preserve our traditional formulations.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 0;">
+      <p>© 2026 HEE SUN. Display-only brand presentation. <a href="index.html" style="text-decoration:underline;">Return to Home</a></p>
+    </div>
+  </footer>
+
+  <dialog id="detailDialog" class="detail-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-card">
+      <button type="button" class="dialog-close" id="dialogCloseBtn" aria-label="Close modal">✕</button>
+      <div class="dialog-body" id="dialogBody"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const BUILDER_DATA = {
+      oil: {
+        title: "HEE SUN Herbal Hair Oil",
+        desc: "Coconut oil base infused with Karisalankanni, Amla, Neelavari, Maruthani, Marigold, Small Red Onion, Paneer Rose, Red Hibiscus, Aloe Vera, Karunjeeragam, Neem Leaves, Tulsi & 22+ secret ingredients.",
+        video: "assets/videos/hee-sun-hair-oil.mp4",
+        poster: "assets/scene-oil.jpg"
+      },
+      powder: {
+        title: "HEE SUN Herbal Shikakai Powder",
+        desc: "Shikakai pods blended with Amla, Kapoga Srisi, Neem, Arappu, Pachai Payaru, Rice, Vetiver, Poondhi Kottai, Poolankilangu, Maruthani, Magilam Flower, Avaram Flower, Paneer Rose & 24+ secret ingredients.",
+        video: "assets/videos/hee-sun-shikakai-powder.mp4",
+        poster: "assets/scene-powder.jpg"
+      },
+      shampoo: {
+        title: "HEE SUN Herbal Shikakai Shampoo",
+        desc: "Shikakai foundation combined with Amla, Kapoga Srisi, Neem, Arappu, Pachai Payaru, Rice, Vetiver, Poondhi Kottai, Poolankilangu, Maruthani, Magilam Flower, Avaram Flower, Paneer Rose & 24+ secret ingredients.",
+        video: "assets/videos/hee-sun-shikakai-shampoo.mp4",
+        poster: "assets/scene-shampoo.jpg"
+      }
+    };
+
+    const INGREDIENTS_DATA = [
+      { name: "Sembaruthi (Hibiscus)", botanical: "Hibiscus rosa-sinensis", img: "assets/ing-hibiscus.png", categories: ["oil", "powder", "shampoo", "shared"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Revered in traditional Indian hair-care rituals for softening strands and lending natural lustre." },
+      { name: "Amla (Indian Gooseberry)", botanical: "Phyllanthus emblica", img: "assets/ing-amla.png", categories: ["oil", "powder", "shampoo", "shared"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "A classic Ayurvedic fruit valued for centuries in scalp nourishment and root conditioning." },
+      { name: "Shikakai Pods", botanical: "Senegalia rugata", img: "assets/ing-shikakai.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Known traditionally as 'fruit for the hair', producing a gentle, natural botanical foam." },
+      { name: "Neem Leaves", botanical: "Azadirachta indica", img: "assets/ing-neem.png", categories: ["oil", "powder", "shampoo", "shared"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Used in traditional herbal blends to keep the scalp feeling clean, cool, and balanced." },
+      { name: "Small Red Onion", botanical: "Allium cepa var. aggregatum", img: "assets/ing-onion.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "A staple in traditional oil infusions, valued for invigorating the scalp during oil massage." },
+      { name: "Aloe Vera (Kattralai)", botanical: "Aloe barbadensis", img: "assets/ing-aloevera.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Cooling botanical gel traditionally blended to soothe the scalp and hydrate dry hair." },
+      { name: "Paneer Rose", botanical: "Rosa damascena", img: "assets/ing-rose.png", categories: ["oil", "powder", "shampoo", "shared"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Fragrant petals prized in Indian rituals for their soothing aroma and gentle conditioning." },
+      { name: "Karisalankanni", botanical: "Eclipta prostrata", img: "assets/ing-karisalankanni.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Also known as Bhringraj, widely celebrated in traditional Indian hair oils." },
+      { name: "Vetiver (Vettiveru)", botanical: "Chrysopogon zizanioides", img: "assets/ing-vetiver.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Aromatic cooling roots that leave hair feeling fresh and naturally fragrant after rinsing." },
+      { name: "Maruthani (Henna Leaves)", botanical: "Lawsonia inermis", img: "assets/ing-maruthani.png", categories: ["oil", "powder", "shampoo", "shared"], products: ["Herbal Hair Oil", "Shikakai Powder", "Shikakai Shampoo"], desc: "Traditional cooling leaf included in both herbal oils and shikakai cleansing blends." },
+      { name: "Coconut Oil", botanical: "Cocos nucifera", img: "assets/ing-coconut.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Cold-pressed coconut oil foundation carrying herbal infusions deep into the scalp." },
+      { name: "Tulsi (Holy Basil)", botanical: "Ocimum tenuiflorum", img: "assets/ing-tulsi.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Sacred aromatic herb valued in Indian hair-care traditions for scalp freshness." },
+      { name: "Poondhi Kottai (Soapnut)", botanical: "Sapindus mukorossi", img: "assets/ing-soapnut.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Natural saponin-rich fruit shells that create a gentle, soap-free botanical lather." },
+      { name: "Avaram Poov", botanical: "Senna auriculata", img: "assets/ing-avaram.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Golden traditional blossom included in herbal wash blends for softness and sheen." },
+      { name: "Karunjeeragam", botanical: "Nigella sativa", img: "assets/ing-karunjeeragam.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Prized black seeds infused into HEE SUN Herbal Hair Oil alongside 22+ secret ingredients." },
+      { name: "Natural Shikakai Foam", botanical: "Botanical Lather Blend", img: "assets/ing-foam.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fine, natural botanical lather that rinses away cleanly with zero sticky residue." },
+      { name: "Neela Avuri (Indigo)", botanical: "Indigofera tinctoria", img: "assets/ing-neela-avuri.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Deep green indigo leaves traditionally steeped in herbal hair oils." },
+      { name: "Marigulandhu (Sweet Marjoram)", botanical: "Origanum majorana", img: "assets/ing-marigulandhu.png", categories: ["oil"], products: ["Herbal Hair Oil"], desc: "Aromatic small green herbal leaves infused into HEE SUN Herbal Hair Oil." },
+      { name: "Kapoga Srisi", botanical: "Psoralea corylifolia", img: "assets/ing-kapoga-srisi.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fragrant dark seeds included in traditional Shikakai hair wash formulations." },
+      { name: "Arapu", botanical: "Albizia amara", img: "assets/ing-arapu.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fine herbal green leaf powder valued for gentle, conditioning hair cleansing." },
+      { name: "Pacha Pairu (Green Gram)", botanical: "Vigna radiata", img: "assets/ing-pacha-pairu.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Whole small green moong beans milled for natural slip and softness." },
+      { name: "Rice", botanical: "Oryza sativa", img: "assets/ing-rice.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Raw husked white rice grains blended to leave hair smooth after rinsing." },
+      { name: "Pulangkelangu (White Turmeric)", botanical: "Curcuma zedoaria", img: "assets/ing-pulangkelangu.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Dried aromatic rhizome slices prized for traditional scalp care and natural fragrance." },
+      { name: "Mahalam Poov (Spanish Cherry)", botanical: "Mimusops elengi", img: "assets/ing-mahalam-poov.png", categories: ["powder", "shampoo"], products: ["Shikakai Powder", "Shikakai Shampoo"], desc: "Fragrant cream-yellow blossoms lending a delicate traditional aroma." }
+    ];
+
+    const ribbonTabs = Array.from(document.querySelectorAll(".ribbon-tab"));
+    const ribbonLine = document.getElementById("ribbonTabLine");
+    const builderVideo = document.getElementById("builderVideo");
+    const builderTitle = document.getElementById("builderTitle");
+    const builderDesc = document.getElementById("builderDesc");
+    const replayBtn = document.getElementById("replayVideoBtn");
+    const grid = document.getElementById("ingredientsGrid");
+    const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+    const dialog = document.getElementById("detailDialog");
+    const dialogBody = document.getElementById("dialogBody");
+    const dialogClose = document.getElementById("dialogCloseBtn");
+
+    function updateRibbonLine(tabEl) {
+      if (!tabEl || !ribbonLine) return;
+      ribbonLine.style.width = `${tabEl.offsetWidth}px`;
+      ribbonLine.style.transform = `translateX(${tabEl.offsetLeft}px)`;
+    }
+
+    function renderIngredients(filter = "oil") {
+      filterBtns.forEach((b) => {
+        const on = b.dataset.filter === filter;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+
+      const items = INGREDIENTS_DATA.filter((item) => filter === "all" ? true : item.categories.includes(filter));
+      grid.innerHTML = items.map((item) => `
+        <article class="ingredient-card" tabindex="0" role="button" aria-label="View details for ${item.name}">
+          <div class="ingredient-img-wrap">
+            <img src="${item.img}" alt="${item.name}" loading="lazy" />
+          </div>
+          <h3>${item.name}</h3>
+          <p class="ingredient-botanical-sub">${item.botanical}</p>
+          <div class="ingredient-tags">
+            ${item.products.map((p) => `<span class="ingredient-tag">${p}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".ingredient-card").forEach((card, idx) => {
+        const item = items[idx];
+        const showDetail = () => {
+          dialogBody.innerHTML = `
+            <div class="dialog-hero">
+              <img src="${item.img}" alt="${item.name}" />
+              <div>
+                <h2 id="dialogTitle">${item.name}</h2>
+                <p class="ingredient-botanical-sub">${item.botanical}</p>
+              </div>
+            </div>
+            <p>${item.desc}</p>
+            <p><strong>Featured in:</strong> ${item.products.join(", ")}</p>
+          `;
+          dialog.showModal();
+        };
+        card.addEventListener("click", showDetail);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDetail(); }
+        });
+      });
+    }
+
+    function selectProduct(key) {
+      const data = BUILDER_DATA[key] || BUILDER_DATA.oil;
+      ribbonTabs.forEach((t) => {
+        const on = t.dataset.product === key;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", String(on));
+        if (on) updateRibbonLine(t);
+      });
+
+      builderTitle.textContent = data.title;
+      builderDesc.textContent = data.desc;
+      builderVideo.poster = data.poster;
+      builderVideo.src = data.video;
+      builderVideo.load();
+      if (!REDUCED) builderVideo.play().catch(() => {});
+
+      renderIngredients(key);
+    }
+
+    ribbonTabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectProduct(tab.dataset.product));
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => renderIngredients(btn.dataset.filter));
+    });
+
+    replayBtn.addEventListener("click", () => {
+      builderVideo.currentTime = 0;
+      builderVideo.play().catch(() => {});
+    });
+
+    dialogClose?.addEventListener("click", () => dialog.close());
+    dialog?.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+    // Mobile drawer
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+    mobileBtn?.addEventListener("click", () => {
+      const open = mobileDrawer.classList.toggle("is-open");
+      mobileBtn.setAttribute("aria-expanded", String(open));
+      mobileDrawer.setAttribute("aria-hidden", String(!open));
+    });
+    mobileDrawer?.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        mobileDrawer.classList.remove("is-open");
+        mobileBtn?.setAttribute("aria-expanded", "false");
+        mobileDrawer.setAttribute("aria-hidden", "true");
+      });
+    });
+
+    // Pause video when scrolled down to ingredients
+    new IntersectionObserver((entries) => {
+      if (REDUCED) return;
+      if (entries[0].isIntersecting) builderVideo.play().catch(() => {});
+      else builderVideo.pause();
+    }, { threshold: 0.2 }).observe(builderVideo);
+
+    window.addEventListener("resize", () => {
+      const active = ribbonTabs.find((t) => t.classList.contains("is-active"));
+      updateRibbonLine(active);
+    });
+
+    const urlMode = new URLSearchParams(window.location.search).get("mode");
+    selectProduct(BUILDER_DATA[urlMode] ? urlMode : "oil");
+  </script>
+</body>
+</html>

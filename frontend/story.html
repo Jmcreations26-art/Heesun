@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Our Story | Botanical Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#254D32',
+            botanical: '#526D42',
+            sage: '#A9B99A',
+            cream: '#FAF6ED',
+            beige: '#E9D9BC',
+            earth: '#79583B',
+            gold: '#B99A56',
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --forest: #254D32;
+      --botanical: #526D42;
+      --sage: #A9B99A;
+      --cream: #FAF6ED;
+      --beige: #E9D9BC;
+      --earth: #79583B;
+      --gold: #B99A56;
+      --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--cream);
+      color: var(--forest);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.story-open {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: radial-gradient(var(--earth) 0.7px, transparent 0.7px);
+      background-size: 20px 20px;
+    }
+
+    .edge-watermark {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(5rem, 12vw, 13rem);
+      line-height: 0.85;
+      letter-spacing: 0.14em;
+      color: var(--sage);
+      opacity: 0.22;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+    .edge-watermark.left {
+      left: -0.08em;
+      transform: translateY(-50%) rotate(180deg);
+    }
+    .edge-watermark.right {
+      right: -0.08em;
+    }
+
+    .shelf-viewport {
+      perspective: 1600px;
+      perspective-origin: 50% 48%;
+      position: relative;
+      width: 100%;
+      height: clamp(340px, 50vh, 520px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      overflow: hidden;
+    }
+
+    .shelf-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .folio {
+      position: absolute;
+      width: clamp(210px, 22vw, 290px);
+      height: clamp(310px, 44vh, 430px);
+      border-radius: 10px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition:
+        transform 820ms var(--ease-cine),
+        opacity 650ms var(--ease-soft),
+        box-shadow 400ms var(--ease-soft),
+        filter 500ms var(--ease-soft);
+      will-change: transform, opacity;
+      user-select: none;
+      outline: none;
+    }
+
+    .folio:focus-visible {
+      box-shadow: 0 0 0 3px var(--gold), 0 28px 60px rgba(37, 77, 50, 0.28);
+    }
+
+    .folio-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: var(--forest);
+      box-shadow:
+        0 20px 50px rgba(37, 77, 50, 0.18),
+        0 4px 14px rgba(37, 77, 50, 0.12),
+        inset 0 0 0 1px rgba(185, 154, 86, 0.35);
+      transition: transform 350ms var(--ease-soft), box-shadow 350ms var(--ease-soft);
+    }
+
+    .folio-inner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 14px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.35) 0%,
+        rgba(255, 255, 255, 0.12) 45%,
+        rgba(0, 0, 0, 0.18) 85%,
+        transparent 100%
+      );
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .folio-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 650ms var(--ease-cine), filter 450ms ease;
+      will-change: transform;
+    }
+
+    .folio:not(.is-active) .folio-photo {
+      filter: brightness(0.75) saturate(0.85);
+    }
+
+    .folio.is-active:hover .folio-photo {
+      transform: scale(1.06);
+    }
+
+    .folio.is-active:hover .folio-inner {
+      box-shadow:
+        0 32px 72px rgba(37, 77, 50, 0.26),
+        0 0 0 1px rgba(185, 154, 86, 0.85),
+        inset 0 0 0 1px rgba(250, 246, 237, 0.35);
+    }
+
+    .folio-spine-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 8px;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 400ms var(--ease-soft);
+      background: linear-gradient(180deg, rgba(20, 38, 25, 0.45), rgba(20, 38, 25, 0.65));
+    }
+
+    .folio:not(.is-active) .folio-spine-label {
+      opacity: 1;
+    }
+
+    .folio-spine-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: #FAF6ED;
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .folio-cover-content {
+      position: relative;
+      z-index: 4;
+      height: 100%;
+      width: 100%;
+      padding: 24px 22px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--cream);
+      opacity: 0;
+      transition: opacity 480ms var(--ease-soft);
+      background: linear-gradient(
+        180deg,
+        rgba(20, 42, 27, 0.55) 0%,
+        rgba(20, 42, 27, 0.18) 45%,
+        rgba(20, 42, 27, 0.84) 100%
+      );
+    }
+
+    .folio.is-active .folio-cover-content {
+      opacity: 1;
+    }
+
+    .open-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: rgba(250, 246, 237, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(250, 246, 237, 0.5);
+      color: var(--cream);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: all 320ms var(--ease-soft);
+    }
+
+    .folio.is-active:hover .open-indicator {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1A2E20;
+      transform: translateY(-2px);
+    }
+
+    .caption-mask {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .caption-inner {
+      transition: transform 520ms var(--ease-cine), opacity 420ms var(--ease-soft);
+      will-change: transform, opacity;
+    }
+
+    .caption-inner.is-exiting {
+      transform: translateY(105%);
+      opacity: 0;
+    }
+
+    .story-reader {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--cream);
+      color: var(--forest);
+      overflow-y: auto;
+      overflow-x: hidden;
+      clip-path: inset(12% 18% 12% 18% round 16px);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition:
+        clip-path 780ms var(--ease-cine),
+        opacity 520ms var(--ease-soft),
+        transform 780ms var(--ease-cine);
+      will-change: clip-path, transform, opacity;
+    }
+
+    .story-reader.is-open {
+      clip-path: inset(0% 0% 0% 0% round 0px);
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .draw-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--sage), transparent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 900ms var(--ease-cine);
+    }
+    .reveal-item.is-visible .draw-line,
+    .story-reader.is-open .draw-line-hero {
+      transform: scaleX(1);
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 700ms var(--ease-cine), transform 700ms var(--ease-cine);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .img-mask {
+      overflow: hidden;
+      border-radius: 14px;
+      position: relative;
+    }
+    .img-mask > .img-mask-inner {
+      clip-path: inset(0 0 100% 0);
+      transform: scale(1.06);
+      transition: clip-path 950ms var(--ease-cine), transform 1100ms var(--ease-cine);
+    }
+    .reveal-item.is-visible .img-mask > .img-mask-inner {
+      clip-path: inset(0 0 0% 0);
+      transform: scale(1);
+    }
+
+    .nav-arrow {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      border: 1px solid rgba(37, 77, 50, 0.25);
+      background: rgba(250, 246, 237, 0.8);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 300ms var(--ease-soft);
+      flex-shrink: 0;
+    }
+    .nav-arrow:hover {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--cream);
+      transform: scale(1.06);
+    }
+    .nav-arrow:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .story-reader { clip-path: none !important; }
+      .reveal-item { opacity: 1 !important; transform: none !important; }
+      .img-mask > .img-mask-inner { clip-path: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-cream text-forest relative">
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="edge-watermark left hidden sm:block" aria-hidden="true">BOTANICA</div>
+  <div class="edge-watermark right hidden sm:block" aria-hidden="true">HERITAGE</div>
+
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="42" height="42" />
+        <span class="brand-wordmark">HEE SUN</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="index.html#products" class="nav-link">Our Products</a>
+        <a href="ingredients.html" class="nav-link">Ingredients</a>
+        <a href="story.html" class="nav-link is-active">Our Story</a>
+        <a href="index.html#ritual" class="nav-link">How to Use</a>
+        <a href="builder.html" class="nav-link">Formula Builder</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="index.html#contact" class="nav-cta">CONTACT US</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+    <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="index.html#products" class="mobile-nav-link">Our Products</a>
+      <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
+      <a href="story.html" class="mobile-nav-link">Our Story</a>
+      <a href="index.html#ritual" class="mobile-nav-link">How to Use</a>
+      <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
+      <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+      <a href="index.html#contact" class="mobile-nav-cta">CONTACT US</a>
+    </nav>
+  </div>
+
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-8 lg:px-16 pb-4" style="padding-top: 86px;">
+    <section aria-label="HEE SUN Botanical Story Archive" class="w-full max-w-7xl mx-auto flex flex-col items-center">
+      <div class="shelf-viewport" id="shelfViewport" role="region" aria-roledescription="carousel" aria-label="Botanical chapters">
+        <div class="shelf-stage" id="shelfStage"></div>
+      </div>
+
+      <div class="mt-6 sm:mt-8 w-full max-w-2xl flex items-center justify-center gap-6 sm:gap-10 px-2">
+        <button type="button" id="prevBtn" class="nav-arrow" aria-label="Previous chapter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+
+        <div class="flex-1 text-center min-w-0">
+          <div class="caption-mask">
+            <div id="captionContent" class="caption-inner">
+              <p id="captionEyebrow" class="text-[11px] tracking-[0.26em] uppercase text-gold font-medium mb-1">
+                Chapter 01 · Discover Story
+              </p>
+              <h1 id="captionTitle" class="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.12] text-forest">
+                Rooted in Tradition
+              </h1>
+              <p id="captionSubtitle" class="mt-1.5 text-sm sm:text-[15px] text-earth tracking-wide">
+                Our Herbal Philosophy &amp; Ancestral Beginnings
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="nextBtn" class="nav-arrow" aria-label="Next chapter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="M12 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="chapterDots" class="mt-6 flex items-center gap-2.5" role="tablist" aria-label="Select chapter"></div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 w-full px-6 sm:px-10 lg:px-16 pb-6 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] tracking-[0.18em] uppercase text-earth/75">
+    <span>Use ← → arrows or swipe to explore</span>
+    <span>Click center folio or press Enter to open</span>
+  </footer>
+
+  <!-- Full-Screen Cinematic Story Reader -->
+  <div id="storyReader" class="story-reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle" aria-hidden="true">
+    <div class="sticky top-0 z-30 w-full px-6 sm:px-12 lg:px-16 py-5 flex items-center justify-between bg-cream/90 backdrop-blur-md border-b border-sage/30">
+      <div class="flex items-center gap-3 text-[11px] tracking-[0.22em] uppercase text-forest/80">
+        <span class="font-serif italic text-lg normal-case tracking-normal text-forest">HEE SUN</span>
+        <span class="text-gold">·</span>
+        <span id="readerChapterLabel">Chapter 01</span>
+      </div>
+
+      <button
+        type="button"
+        id="closeStoryBtn"
+        class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-forest/25 bg-cream hover:bg-forest hover:text-cream text-forest text-[11px] tracking-[0.2em] uppercase transition-all cursor-pointer"
+        aria-label="Close story and return to archive"
+      >
+        <span>Close</span>
+        <span class="hidden sm:inline opacity-60 text-[10px] border border-current/30 rounded px-1.5 py-0.5">ESC</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <article id="readerBody" class="max-w-4xl mx-auto px-6 sm:px-12 py-12 sm:py-20"></article>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: '01',
+        title: 'Rooted in Tradition',
+        subtitle: 'Our Herbal Philosophy & Ancestral Beginnings',
+        tag: 'HERITAGE',
+        photo: 'assets/scene-collection.jpg',
+        lead: 'Long before modern formulas existed, haircare was an unhurried ritual passed from hand to hand in sun-warmed courtyards.',
+        paragraphs: [
+          'HEE SUN began with a quiet devotion to the botanical wisdom of South India—where shikakai pods dried on terracotta roofs, hibiscus petals steeped overnight in copper vessels, and fresh amla was crushed gently with stone mortar and pestle.',
+          'Rather than chasing harsh synthetic lathers or fleeting shine, our ancestors understood that true lustre begins at the root. Every plant was chosen not for its fragrance alone, but for its living harmony with the scalp, the seasons, and the rhythm of daily life.',
+          'Today, we guard that same lineage. Our archive is a living promise to honour slow preparation, whole ingredients, and the quiet elegance of rituals that endure.'
+        ],
+        quote: '“Nature never hurries, yet every petal, pod, and root arrives precisely when it is ready to nourish.”',
+        ingredients: [
+          { name: 'Shikakai Pods', img: 'assets/ing-shikakai.png' },
+          { name: 'Red Hibiscus', img: 'assets/ing-hibiscus.png' },
+          { name: 'Wild Amla', img: 'assets/ing-amla.png' },
+          { name: 'Vetiver Root', img: 'assets/ing-vetiver.png' }
+        ]
+      },
+      {
+        id: '02',
+        title: 'Thoughtful Botanical Selection',
+        subtitle: 'Cold-Pressed & Whole Harvested Herbs',
+        tag: 'BOTANICA',
+        photo: 'assets/scene-oil.jpg',
+        lead: 'We source whole botanicals carefully selected to preserve their natural colour, aroma, and traditional harmony.',
+        paragraphs: [
+          'Each harvest begins with inspection by hand. We look for vibrant colour in the dried hibiscus calyx, rich aromatic oils in black cumin seeds, and firm, sun-cured shikakai pods free of residue or artificial polish.',
+          'No single herb works in isolation. Soapnut brings a gentle, cloud-like foam while aloe vera softens its touch. Rose petals calm the senses while tulsi and neem restore balance to the scalp.',
+          'By keeping our botanicals whole until the moment of preparation, we preserve the delicate compounds that mass-processed powders leave behind.'
+        ],
+        quote: '“When an ingredient is harvested whole and respected gently, you can feel the difference in the very first rinse.”',
+        ingredients: [
+          { name: 'Soapnut', img: 'assets/ing-soapnut.png' },
+          { name: 'Paneer Rose', img: 'assets/ing-rose.png' },
+          { name: 'Aloe Vera', img: 'assets/ing-aloevera.png' },
+          { name: 'Holy Basil (Tulsi)', img: 'assets/ing-tulsi.png' }
+        ]
+      },
+      {
+        id: '03',
+        title: 'The Alchemy of Extraction',
+        subtitle: 'Slow Infusion from Raw Form to Liquid Gold',
+        tag: 'PROCESS',
+        photo: 'assets/extracts/coconut.png',
+        lead: 'Transformation takes patience. From dried root to amber elixir, every stage is guided by traditional care and quiet time.',
+        paragraphs: [
+          'At HEE SUN, traditional cold-pressed coconut oil and slow botanical infusion allow whole herbs to release their essence gradually into the oil.',
+          'As the infusion deepens into rich herbal amber, you can sense the earthy warmth of vetiver, the brightness of amla, and the subtle sweetness of blossoms.',
+          'Every batch is crafted to leave zero sticky particles—delivering pure botanical care to nourish the scalp.'
+        ],
+        quote: '“True extraction is not forced; it is coaxed gently until the plant offers its finest drop.”',
+        ingredients: [
+          { name: 'Cold-Pressed Coconut', img: 'assets/ing-coconut.png' },
+          { name: 'Karunjeeragam', img: 'assets/ing-karunjeeragam.png' },
+          { name: 'Avaram Poov', img: 'assets/ing-avaram.png' },
+          { name: 'Small Onion', img: 'assets/ing-onion.png' }
+        ]
+      },
+      {
+        id: '04',
+        title: 'Craftsmanship & Purity',
+        subtitle: 'Zero Residue, Natural Cleansing',
+        tag: 'PURITY',
+        photo: 'assets/scene-powder.jpg',
+        lead: 'Every pouch and bottle reflects a discipline of restraint: what we leave out matters just as much as what we put in.',
+        paragraphs: [
+          'Our Herbal Shikakai Powder is finely milled to dissolve effortlessly into a silken botanical paste—delivering natural foaming cleansing without harsh synthetic surfactants.',
+          'Our transparent packaging invites you to see the rich, natural hue of the ground herbs themselves—crafted for zero residue and clean rinsing.',
+          'For best results, pair your preferred Shikakai wash with HEE SUN Herbal Hair Oil.'
+        ],
+        quote: '“Purity is effortless when there is nothing in the formula you need to hide.”',
+        ingredients: [
+          { name: 'Natural Shikakai Foam', img: 'assets/ing-foam.png' },
+          { name: 'Neem Leaves', img: 'assets/ing-neem.png' },
+          { name: 'Maruthani', img: 'assets/ing-maruthani.png' },
+          { name: 'Karisalankanni', img: 'assets/ing-karisalankanni.png' }
+        ]
+      },
+      {
+        id: '05',
+        title: 'Modern Rituals',
+        subtitle: 'Ancient Wisdom for Contemporary Life',
+        tag: 'RITUAL',
+        photo: 'assets/scene-shampoo.jpg',
+        lead: 'We created HEE SUN so an hour of quiet heritage could live gracefully inside your busiest week.',
+        paragraphs: [
+          'Begin with HEE SUN Herbal Hair Oil—massaged slowly into the roots to quiet the mind and nourish the scalp. Follow with either our traditional Herbal Shikakai Powder or convenient Herbal Shikakai Shampoo.',
+          'As warm water awakens the aroma of hibiscus, paneer rose, and vetiver, daily hair care becomes a restorative moment of grounding.',
+          'This is the HEE SUN journey: timeless botanicals crafted thoughtfully for modern rituals.'
+        ],
+        quote: '“A ritual is simply an ordinary moment elevated by intention.”',
+        ingredients: [
+          { name: 'Red Hibiscus', img: 'assets/ing-hibiscus.png' },
+          { name: 'Paneer Rose', img: 'assets/ing-rose.png' },
+          { name: 'Vetiver Root', img: 'assets/ing-vetiver.png' },
+          { name: 'Shikakai Pods', img: 'assets/ing-shikakai.png' }
+        ]
+      }
+    ];
+
+    let activeIndex = 0;
+    let isStoryOpen = false;
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let observer = null;
+
+    const shelfStage = document.getElementById('shelfStage');
+    const shelfViewport = document.getElementById('shelfViewport');
+    const chapterDots = document.getElementById('chapterDots');
+    const captionContent = document.getElementById('captionContent');
+    const captionEyebrow = document.getElementById('captionEyebrow');
+    const captionTitle = document.getElementById('captionTitle');
+    const captionSubtitle = document.getElementById('captionSubtitle');
+    const storyReader = document.getElementById('storyReader');
+    const readerBody = document.getElementById('readerBody');
+    const readerChapterLabel = document.getElementById('readerChapterLabel');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const closeStoryBtn = document.getElementById('closeStoryBtn');
+
+    function buildShelf() {
+      shelfStage.innerHTML = '';
+      chapterDots.innerHTML = '';
+
+      CHAPTERS.forEach((chapter, index) => {
+        const folio = document.createElement('div');
+        folio.className = 'folio';
+        folio.setAttribute('role', 'button');
+        folio.setAttribute('tabindex', '0');
+        folio.setAttribute('aria-label', `Chapter ${chapter.id}: ${chapter.title}. Click to center or open.`);
+        folio.dataset.index = String(index);
+
+        folio.innerHTML = `
+          <div class="folio-inner">
+            <img src="${chapter.photo}" alt="${chapter.title}" class="folio-photo" loading="lazy" />
+            <div class="absolute inset-3 border border-gold/30 rounded-[6px] pointer-events-none z-10"></div>
+
+            <div class="folio-spine-label">
+              <span class="text-[10px] tracking-[0.22em] text-gold font-medium">${chapter.id}</span>
+              <span class="folio-spine-text">${chapter.title}</span>
+              <span class="text-[9px] tracking-[0.2em] uppercase text-cream/75">${chapter.tag}</span>
+            </div>
+
+            <div class="folio-cover-content">
+              <div class="flex items-center justify-between text-[10px] tracking-[0.24em] uppercase">
+                <span class="text-gold font-medium">Chapter ${chapter.id}</span>
+                <span class="text-cream/85">${chapter.tag}</span>
+              </div>
+
+              <div class="my-auto py-4">
+                <p class="text-[10px] tracking-[0.22em] uppercase text-cream/80 mb-2">HEE SUN Archive</p>
+                <h2 class="font-serif text-[1.95rem] sm:text-[2.2rem] leading-[1.06] text-cream drop-shadow">
+                  ${chapter.title}
+                </h2>
+                <div class="w-10 h-[1px] bg-gold/80 mt-3.5"></div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="open-indicator">
+                  <span>Open</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"></path>
+                  </svg>
+                </span>
+                <span class="text-[10px] tracking-[0.18em] uppercase text-cream/75">Read</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        folio.addEventListener('click', () => {
+          if (index === activeIndex) openStory(index);
+          else goToChapter(index);
+        });
+
+        folio.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (index === activeIndex) openStory(index);
+            else goToChapter(index);
+          }
+        });
+
+        folio.addEventListener('mousemove', (e) => {
+          if (index !== activeIndex || isStoryOpen) return;
+          const rect = folio.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          const inner = folio.querySelector('.folio-inner');
+          inner.style.transform = `rotateY(${px * 10}deg) rotateX(${-py * 8}deg)`;
+        });
+
+        folio.addEventListener('mouseleave', () => {
+          const inner = folio.querySelector('.folio-inner');
+          inner.style.transform = '';
+        });
+
+        shelfStage.appendChild(folio);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `Go to Chapter ${chapter.id}`);
+        dot.className = 'h-1.5 rounded-full transition-all duration-300 cursor-pointer';
+        dot.addEventListener('click', () => goToChapter(index));
+        chapterDots.appendChild(dot);
+      });
+
+      updateShelf(false);
+    }
+
+    function updateShelf(animateCaption = true) {
+      const folios = shelfStage.querySelectorAll('.folio');
+      const dots = chapterDots.querySelectorAll('button');
+      const isMobile = window.innerWidth < 640;
+      const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
+
+      const xStep = isMobile ? 68 : isTablet ? 92 : 118;
+      const baseGap = isMobile ? 115 : isTablet ? 150 : 190;
+
+      folios.forEach((folio, i) => {
+        const offset = i - activeIndex;
+        const abs = Math.abs(offset);
+        const inner = folio.querySelector('.folio-inner');
+        if (inner) inner.style.transform = '';
+
+        if (offset === 0) {
+          folio.classList.add('is-active');
+          folio.style.transform = `translateX(0px) translateZ(90px) rotateY(0deg) scale(1.06)`;
+          folio.style.zIndex = '20';
+          folio.style.opacity = '1';
+          folio.style.filter = 'brightness(1)';
+          folio.setAttribute('aria-current', 'true');
+        } else {
+          folio.classList.remove('is-active');
+          const sign = offset > 0 ? 1 : -1;
+          const tx = sign * (baseGap + (abs - 1) * xStep);
+          const tz = -abs * 65;
+          const ry = sign * (-36 - Math.min(abs * 6, 18));
+          const scale = Math.max(0.68, 0.9 - abs * 0.065);
+          const opacity = abs > 3 ? 0 : Math.max(0.42, 1 - abs * 0.18);
+
+          folio.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`;
+          folio.style.zIndex = String(15 - abs);
+          folio.style.opacity = String(opacity);
+          folio.style.filter = `brightness(${Math.max(0.75, 1 - abs * 0.08)})`;
+          folio.removeAttribute('aria-current');
+        }
+      });
+
+      dots.forEach((dot, i) => {
+        if (i === activeIndex) {
+          dot.className = 'h-1.5 w-7 rounded-full bg-forest transition-all duration-300 cursor-pointer';
+          dot.setAttribute('aria-selected', 'true');
+        } else {
+          dot.className = 'h-1.5 w-1.5 rounded-full bg-sage hover:bg-earth transition-all duration-300 cursor-pointer';
+          dot.setAttribute('aria-selected', 'false');
+        }
+      });
+
+      const ch = CHAPTERS[activeIndex];
+      if (animateCaption) {
+        captionContent.classList.add('is-exiting');
+        window.setTimeout(() => {
+          captionEyebrow.textContent = `Chapter ${ch.id} · Discover Story`;
+          captionTitle.textContent = ch.title;
+          captionSubtitle.textContent = ch.subtitle;
+          captionContent.classList.remove('is-exiting');
+        }, 210);
+      } else {
+        captionEyebrow.textContent = `Chapter ${ch.id} · Discover Story`;
+        captionTitle.textContent = ch.title;
+        captionSubtitle.textContent = ch.subtitle;
+      }
+    }
+
+    function goToChapter(index) {
+      const clamped = (index + CHAPTERS.length) % CHAPTERS.length;
+      if (clamped === activeIndex) return;
+      activeIndex = clamped;
+      updateShelf(true);
+    }
+
+    function openStory(index) {
+      const ch = CHAPTERS[index];
+      isStoryOpen = true;
+      readerChapterLabel.textContent = `Chapter ${ch.id} · ${ch.tag}`;
+
+      readerBody.innerHTML = `
+        <header class="text-center max-w-3xl mx-auto">
+          <p class="text-xs tracking-[0.28em] uppercase text-gold font-medium mb-4">Chapter ${ch.id} · ${ch.tag}</p>
+          <h1 id="readerTitle" class="font-serif text-4xl sm:text-6xl lg:text-7xl leading-[1.06] text-forest">
+            ${ch.title}
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-earth tracking-wide">${ch.subtitle}</p>
+          <div class="draw-line draw-line-hero w-full max-w-md mx-auto mt-8"></div>
+        </header>
+
+        <div class="reveal-item mt-12 sm:mt-16">
+          <div class="img-mask shadow-xl shadow-forest/10" style="aspect-ratio: 16 / 9; background: #254D32;">
+            <div class="img-mask-inner w-full h-full relative">
+              <img src="${ch.photo}" alt="${ch.title}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-forest/65 via-transparent to-transparent"></div>
+              <span class="absolute bottom-5 left-6 text-[11px] tracking-[0.22em] uppercase text-cream/90">
+                HEE SUN Botanical Archive — Specimen ${ch.id}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <section class="mt-14 sm:mt-20 max-w-2xl mx-auto space-y-8 text-[16px] sm:text-[18px] leading-[1.85] text-forest/90">
+          <p class="reveal-item font-serif text-2xl sm:text-3xl leading-[1.4] text-forest">
+            ${ch.lead}
+          </p>
+
+          <div class="reveal-item">
+            <div class="draw-line w-24"></div>
+          </div>
+
+          ${ch.paragraphs.map(p => `<p class="reveal-item">${p}</p>`).join('')}
+
+          <blockquote class="reveal-item my-12 py-6 pl-6 border-l-2 border-gold font-serif italic text-2xl sm:text-3xl leading-[1.35] text-earth">
+            ${ch.quote}
+          </blockquote>
+
+          <div class="reveal-item pt-4">
+            <p class="text-[11px] tracking-[0.24em] uppercase text-gold font-medium mb-4">Featured Botanicals</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${ch.ingredients.map(item => `
+                <div class="p-3 rounded-xl bg-beige/40 border border-gold/25 flex flex-col items-center text-center gap-2">
+                  <img src="${item.img}" alt="${item.name}" class="h-14 w-auto object-contain" loading="lazy" />
+                  <span class="text-[11px] tracking-[0.08em] uppercase text-forest font-medium">${item.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <div class="reveal-item mt-20 pt-10 border-t border-sage/35 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <button type="button" id="readerPrevChapter" class="text-xs tracking-[0.2em] uppercase text-earth hover:text-forest transition-colors cursor-pointer">
+            ← Previous Chapter
+          </button>
+
+          <button type="button" id="readerBackToShelf" class="px-7 py-3 rounded-full bg-forest text-cream hover:bg-botanical text-xs tracking-[0.22em] uppercase transition-colors cursor-pointer">
+            Return to Archive Shelf
+          </button>
+
+          <button type="button" id="readerNextChapter" class="text-xs tracking-[0.2em] uppercase text-earth hover:text-forest transition-colors cursor-pointer">
+            Next Chapter →
+          </button>
+        </div>
+      `;
+
+      document.body.classList.add('story-open');
+      storyReader.scrollTop = 0;
+      storyReader.classList.add('is-open');
+      storyReader.setAttribute('aria-hidden', 'false');
+
+      document.getElementById('readerBackToShelf').addEventListener('click', closeStory);
+      document.getElementById('readerPrevChapter').addEventListener('click', () => {
+        const prevIdx = (activeIndex - 1 + CHAPTERS.length) % CHAPTERS.length;
+        activeIndex = prevIdx;
+        updateShelf(false);
+        openStory(prevIdx);
+      });
+      document.getElementById('readerNextChapter').addEventListener('click', () => {
+        const nextIdx = (activeIndex + 1) % CHAPTERS.length;
+        activeIndex = nextIdx;
+        updateShelf(false);
+        openStory(nextIdx);
+      });
+
+      if (observer) observer.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add('is-visible');
+          });
+        },
+        { root: storyReader, threshold: 0.14 }
+      );
+
+      storyReader.querySelectorAll('.reveal-item').forEach((el) => observer.observe(el));
+      window.setTimeout(() => closeStoryBtn.focus(), 180);
+    }
+
+    function closeStory() {
+      if (!isStoryOpen) return;
+      isStoryOpen = false;
+      storyReader.classList.remove('is-open');
+      storyReader.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('story-open');
+      const activeFolio = shelfStage.querySelector(`.folio[data-index="${activeIndex}"]`);
+      if (activeFolio) activeFolio.focus();
+    }
+
+    prevBtn.addEventListener('click', () => goToChapter(activeIndex - 1));
+    nextBtn.addEventListener('click', () => goToChapter(activeIndex + 1));
+    closeStoryBtn.addEventListener('click', closeStory);
+
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileDrawer = document.getElementById('mobileNavDrawer');
+    mobileBtn?.addEventListener('click', () => {
+      const open = mobileDrawer.classList.toggle('is-open');
+      mobileBtn.setAttribute('aria-expanded', String(open));
+      mobileDrawer.setAttribute('aria-hidden', String(!open));
+    });
+    mobileDrawer?.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', () => {
+        mobileDrawer.classList.remove('is-open');
+        mobileBtn?.setAttribute('aria-expanded', 'false');
+        mobileDrawer.setAttribute('aria-hidden', 'true');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (isStoryOpen) {
+        if (e.key === 'Escape') { e.preventDefault(); closeStory(); }
+        return;
+      }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goToChapter(activeIndex - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); goToChapter(activeIndex + 1); }
+      else if (e.key === 'Enter' && document.activeElement === document.body) openStory(activeIndex);
+    });
+
+    shelfViewport.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    shelfViewport.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 42) goToChapter(diff > 0 ? activeIndex + 1 : activeIndex - 1);
+    }, { passive: true });
+
+    window.addEventListener('resize', () => updateShelf(false));
+    buildShelf();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* HEE SUN Admin Design Tokens (Isolated from public styles.css) */
+:root {
+  --admin-forest: #254D32;
+  --admin-botanical: #526D42;
+  --admin-sage: #A9B99A;
+  --admin-cream: #FAF6ED;
+  --admin-beige: #E9D9BC;
+  --admin-earth: #79583B;
+  --admin-gold: #B99A56;
+  --admin-white: #FFFFFF;
+
+  --admin-font-serif: "Instrument Serif", Georgia, serif;
+  --admin-font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  --admin-sidebar-w: 256px;
+  --admin-radius: 14px;
+}

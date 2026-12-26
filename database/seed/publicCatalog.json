@@ -1,0 +1,88 @@
+[
+  {
+    "id": "prod_hair_oil",
+    "slug": "oil",
+    "name": "HEE SUN Herbal Hair Oil",
+    "category": "Hair Oil",
+    "shortDescription": "Crafted with traditional Indian herbs and cold-pressed coconut oil to keep body heat balanced and nourish the scalp from root to tip.",
+    "highlightedIngredients": [
+      "Coconut Check Oil",
+      "Karisalankanni",
+      "Amla",
+      "Neela Avuri",
+      "Maruthani",
+      "Marigulandhu",
+      "Small Onion",
+      "Paneer Rose",
+      "Sembaruthi (Hibiscus)",
+      "Aloe Vera",
+      "Karunjeeragam",
+      "Neem",
+      "Tulsi"
+    ],
+    "secretBlendNote": "22+ undisclosed secret botanical ingredients",
+    "media": {
+      "poster": "assets/scene-oil.jpg",
+      "guidePoster": "assets/poster-oil.jpg",
+      "video": "assets/videos/hee-sun-hair-oil.mp4"
+    }
+  },
+  {
+    "id": "prod_shikakai_powder",
+    "slug": "powder",
+    "name": "HEE SUN Herbal Shikakai Powder",
+    "category": "Herbal Hair Wash",
+    "shortDescription": "A natural foaming herbal hair wash formulated for thorough cleansing with zero residue and no sticky particles.",
+    "highlightedIngredients": [
+      "Shikakai",
+      "Amla",
+      "Kapoga Srisi",
+      "Neem",
+      "Arapu",
+      "Pacha Pairu",
+      "Rice",
+      "Vetiver",
+      "Poondhi Kottai (Soapnut)",
+      "Pulangkelangu",
+      "Maruthani",
+      "Mahalam Poov",
+      "Avaram Poov",
+      "Paneer Rose"
+    ],
+    "secretBlendNote": "24+ undisclosed secret botanical ingredients",
+    "media": {
+      "poster": "assets/scene-powder.jpg",
+      "guidePoster": "assets/poster-powder.jpg",
+      "video": "assets/videos/hee-sun-shikakai-powder.mp4"
+    }
+  },
+  {
+    "id": "prod_shikakai_shampoo",
+    "slug": "shampoo",
+    "name": "HEE SUN Herbal Shikakai Shampoo",
+    "category": "Herbal Shampoo",
+    "shortDescription": "Traditional herbal hair cleansing presented in a convenient liquid formulation — designed to cleanse, nourish, and strengthen without parabens or sulphates.",
+    "highlightedIngredients": [
+      "Shikakai",
+      "Amla",
+      "Kapoga Srisi",
+      "Neem",
+      "Arapu",
+      "Pacha Pairu",
+      "Rice",
+      "Vetiver",
+      "Poondhi Kottai (Soapnut)",
+      "Pulangkelangu",
+      "Maruthani",
+      "Mahalam Poov",
+      "Avaram Poov",
+      "Paneer Rose"
+    ],
+    "secretBlendNote": "24+ undisclosed secret botanical ingredients",
+    "media": {
+      "poster": "assets/scene-shampoo.jpg",
+      "guidePoster": "assets/poster-shampoo.jpg",
+      "video": "assets/videos/hee-sun-shikakai-shampoo.mp4"
+    }
+  }
+]

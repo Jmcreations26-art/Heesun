@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Product Experience</title>
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .prod-hero {
+      padding: 120px 0 72px;
+      background: linear-gradient(180deg, #254D32 0%, #375E40 100%);
+      color: var(--cream);
+    }
+    .prod-hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .prod-media-frame {
+      border-radius: 24px;
+      overflow: hidden;
+      background: #1B3925;
+      box-shadow: 0 28px 60px rgba(10, 22, 14, 0.35);
+      aspect-ratio: 16 / 9;
+      position: relative;
+    }
+    .video-brand-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 5;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(250, 246, 237, 0.94);
+      padding: 4px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+    }
+    .video-brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      display: block;
+    }
+    .prod-media-frame video,
+    .prod-media-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .prod-hero h1 {
+      margin: 0 0 14px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--white);
+    }
+    .prod-hero p {
+      margin: 0 0 22px;
+      line-height: 1.7;
+      color: rgba(250, 246, 237, 0.9);
+    }
+    .prod-details-band {
+      padding: 84px 0;
+      background: var(--cream);
+    }
+    .prod-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+    .prod-box {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 32px;
+      border: 1px solid rgba(37, 77, 50, 0.1);
+    }
+    .prod-box h2 {
+      margin: 0 0 12px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 400;
+    }
+    .related-section {
+      padding: 72px 0 96px;
+      background: #F1E9D8;
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+    .related-card {
+      background: var(--cream);
+      border-radius: 22px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.45fr 0.55fr;
+      align-items: center;
+      border: 1px solid rgba(121, 88, 59, 0.14);
+    }
+    .related-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .related-card-body { padding: 24px; }
+    .related-card-body h3 {
+      margin: 0 0 8px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 400;
+    }
+    @media (max-width: 900px) {
+      .prod-hero-grid, .prod-two-col, .related-grid, .related-card {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="42" height="42" />
+        <span class="brand-wordmark">HEE SUN</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="product.html?item=oil" class="nav-link" data-item="oil">Hair Oil</a>
+        <a href="product.html?item=powder" class="nav-link" data-item="powder">Shikakai Powder</a>
+        <a href="product.html?item=shampoo" class="nav-link" data-item="shampoo">Shikakai Shampoo</a>
+        <a href="ingredients.html" class="nav-link">All Ingredients</a>
+        <a href="story.html" class="nav-link">Our Story</a>
+      </nav>
+      <div class="header-actions">
+        <a href="index.html#contact" class="nav-cta">CONTACT US</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="prod-hero">
+      <div class="container prod-hero-grid">
+        <div class="prod-media-frame" id="prodMedia"></div>
+        <div>
+          <span class="section-eyebrow light" id="prodEyebrow">HERBAL FORMULATION</span>
+          <h1 id="prodTitle">HEE SUN Herbal Hair Oil</h1>
+          <p id="prodIntro"></p>
+          <div class="hero-actions">
+            <a href="index.html#contact" class="btn-cream">Contact for Enquiry</a>
+            <a href="ingredients.html" class="btn-ghost-light" id="prodIngLink">Explore All Ingredients →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="prod-details-band">
+      <div class="container prod-two-col">
+        <div class="prod-box">
+          <h2>Key Botanical Ingredients</h2>
+          <p id="prodIngredients"></p>
+        </div>
+        <div class="prod-box">
+          <h2>Traditional Context &amp; Usage</h2>
+          <p id="prodUsage"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="related-section">
+      <div class="container">
+        <header class="section-header" style="margin-bottom: 36px;">
+          <span class="section-eyebrow">COMPLETE THE RITUAL</span>
+          <h2 class="section-title">Explore Other HEE SUN Formulations</h2>
+        </header>
+        <div class="related-grid" id="relatedGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 0;">
+      <p>© 2026 HEE SUN. Display-only brand presentation. <a href="index.html" style="text-decoration:underline;">Return to Home</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const CATALOG = {
+      oil: {
+        eyebrow: "PRODUCT 01 · BOTANICAL OIL INFUSION",
+        title: "HEE SUN Herbal Hair Oil",
+        intro: "Crafted with traditional Indian herbs and cold-pressed coconut oil to keep body heat balanced and nourish the scalp from root to tip.",
+        ingredients: "Coconut Check Oil, Karisalankanni, Amla, Neelavari, Maruthani, Marigulandhu, Small Onion, Paneer Rose, Sembaruthi (Hibiscus), Aloe Vera, Karunjeeragam, Neem, Tulsi, plus 22+ undisclosed secret botanical ingredients.",
+        usage: "Apply generously to the scalp and massage gently in circular motions. Allow the oil to rest before cleansing with HEE SUN Herbal Shikakai Powder or Herbal Shikakai Shampoo.",
+        filter: "oil",
+        hasVideo: true,
+        video: "assets/videos/hee-sun-hair-oil.mp4",
+        poster: "assets/scene-oil.jpg",
+        image: "assets/scene-oil.jpg"
+      },
+      powder: {
+        eyebrow: "PRODUCT 02 · TRADITIONAL HERBAL WASH",
+        title: "HEE SUN Herbal Shikakai Powder",
+        intro: "A natural foaming herbal hair wash formulated for thorough cleansing with zero residue and no sticky particles.",
+        ingredients: "Shikakai, Amla, Kapoga Srisi, Neem, Arappu, Pachai Payaru, Rice, Vetiver, Poondhi Kottai (Soapnut), Poolankilangu, Maruthani, Magilam Flower, Avaram Flower, Paneer Rose, plus 24+ undisclosed secret botanical ingredients.",
+        usage: "Mix with warm water into a smooth paste, apply to wet hair, massage gently to form natural foam, and rinse thoroughly. Ideal after HEE SUN Herbal Hair Oil.",
+        filter: "powder",
+        hasVideo: true,
+        video: "assets/videos/hee-sun-shikakai-powder.mp4",
+        poster: "assets/scene-powder.jpg",
+        image: "assets/scene-powder.jpg"
+      },
+      shampoo: {
+        eyebrow: "PRODUCT 03 · PARABEN & SULPHATE FREE",
+        title: "HEE SUN Herbal Shikakai Shampoo",
+        intro: "Traditional herbal hair cleansing presented in a convenient liquid formulation — designed to cleanse, nourish, and strengthen.",
+        ingredients: "Shikakai, Amla, Kapoga Srisi, Neem, Arappu, Pachai Payaru, Rice, Vetiver, Poondhi Kottai (Soapnut), Poolankilangu, Maruthani, Magilam Flower, Avaram Flower, Paneer Rose, plus 24+ undisclosed secret botanical ingredients.",
+        usage: "Apply to wet hair, massage gently into the scalp to lather naturally, and rinse clean. Pairs seamlessly after HEE SUN Herbal Hair Oil.",
+        filter: "shampoo",
+        hasVideo: true,
+        video: "assets/videos/hee-sun-shikakai-shampoo.mp4",
+        poster: "assets/scene-shampoo.jpg",
+        image: "assets/scene-shampoo.jpg"
+      }
+    };
+
+    const key = new URLSearchParams(window.location.search).get("item");
+    const slug = CATALOG[key] ? key : "oil";
+    const prod = CATALOG[slug];
+
+    document.title = `${prod.title} — HEE SUN`;
+    document.querySelectorAll(".nav-link[data-item]").forEach((a) => {
+      a.classList.toggle("is-active", a.dataset.item === slug);
+    });
+
+    const mediaEl = document.getElementById("prodMedia");
+    if (prod.hasVideo && prod.video) {
+      mediaEl.innerHTML = `
+        <video ${REDUCED ? "" : "autoplay"} muted loop playsinline preload="metadata" poster="${prod.poster}">
+          <source src="${prod.video}" type="video/mp4" />
+        </video>
+      `;
+    } else {
+      mediaEl.innerHTML = `<img src="${prod.image}" alt="${prod.title}" />`;
+    }
+
+    document.getElementById("prodEyebrow").textContent = prod.eyebrow;
+    document.getElementById("prodTitle").textContent = prod.title;
+    document.getElementById("prodIntro").textContent = prod.intro;
+    document.getElementById("prodIngredients").textContent = prod.ingredients;
+    document.getElementById("prodUsage").textContent = prod.usage;
+    document.getElementById("prodIngLink").href = `ingredients.html?filter=${prod.filter}`;
+
+    const others = Object.entries(CATALOG).filter(([k]) => k !== slug);
+    document.getElementById("relatedGrid").innerHTML = others.map(([k, item]) => `
+      <article class="related-card">
+        <img src="${item.image}" alt="${item.title}" loading="lazy" />
+        <div class="related-card-body">
+          <h3>${item.title}</h3>
+          <p style="font-size:0.9rem;margin:0 0 14px;">${item.intro}</p>
+          <a href="product.html?item=${k}" class="btn-outline">Explore →</a>
+        </div>
+      </article>
+    `).join("");
+  </script>
+</body>
+</html>
