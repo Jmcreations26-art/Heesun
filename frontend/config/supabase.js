@@ -9,8 +9,12 @@
 const runtimeOverride =
   (typeof window !== "undefined" && window.__HEESUN_SUPABASE__) || {};
 
+const isLocalDev =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
 let serverConfig = {};
-if (typeof fetch === "function") {
+if (isLocalDev && typeof fetch === "function") {
   try {
     const res = await fetch("/api/public/supabase-config", {
       headers: { Accept: "application/json" }
@@ -22,14 +26,14 @@ if (typeof fetch === "function") {
       }
     }
   } catch {
-    // Fall back to runtime override or placeholders when served without backend.
+    // Fall back to runtime override or public config when served without backend.
   }
 }
 
 export const SUPABASE_URL =
-  runtimeOverride.url || serverConfig.url || "https://YOUR_PROJECT_REF.supabase.co";
+  runtimeOverride.url || serverConfig.url || "https://cfrpuusiaywcfvpqwkdl.supabase.co";
 
 export const SUPABASE_PUBLISHABLE_KEY =
   runtimeOverride.publishableKey ||
   serverConfig.publishableKey ||
-  "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+  "sb_publishable_0JWpzSSU6Bt3Euh2Sjg2pA_gWKMK-ub";
