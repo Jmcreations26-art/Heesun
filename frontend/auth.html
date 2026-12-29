@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
   <title>HEE SUN — Sign In &amp; Create Account</title>
   <meta name="theme-color" content="#254D32" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -108,9 +110,9 @@
     .auth-form-panel {
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
-      padding: 40px 28px;
+      padding: 24px 28px 32px;
       background: var(--cream);
     }
 
@@ -123,7 +125,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 28px;
+      margin-bottom: 18px;
     }
 
     .auth-brand {
@@ -167,7 +169,7 @@
       border-radius: 999px;
       background: rgba(233, 217, 188, 0.45);
       border: 1px solid rgba(169, 185, 154, 0.4);
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
     .auth-tab {
@@ -202,28 +204,28 @@
     }
 
     .form-heading {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       font-family: "Instrument Serif", Georgia, serif;
-      font-size: 2.1rem;
+      font-size: 1.9rem;
       font-weight: 400;
       line-height: 1.1;
     }
 
     .form-lead {
-      margin: 0 0 22px;
-      font-size: 0.92rem;
+      margin: 0 0 14px;
+      font-size: 0.9rem;
       color: rgba(37, 77, 50, 0.78);
     }
 
     .field {
-      margin-bottom: 15px;
+      margin-bottom: 11px;
     }
 
     .field label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       color: var(--forest);
     }
 
@@ -238,12 +240,12 @@
     .field input[type="tel"],
     .field input[type="password"] {
       width: 100%;
-      padding: 12px 14px;
+      padding: 10px 13px;
       border-radius: 12px;
       border: 1px solid var(--beige);
       background: var(--white);
       color: var(--forest);
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -544,7 +546,7 @@
 
           <div class="divider">OR</div>
 
-          <button type="button" class="google-btn" id="googleAuthBtn">
+          <button type="button" class="google-btn js-google-auth" id="googleAuthBtn">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
               <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3.1C3.1 21.3 7.2 24 12 24z"/>
@@ -623,6 +625,18 @@
             </button>
           </form>
 
+          <div class="divider">OR</div>
+
+          <button type="button" class="google-btn js-google-auth" id="googleAuthBtnRegister">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.9-5H1.1v3.1C3.1 21.3 7.2 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.1 14.2c-.2-.7-.4-1.5-.4-2.2s.2-1.5.4-2.2V6.7H1.1C.4 8.3 0 10.1 0 12s.4 3.7 1.1 5.3l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.2 0 3.1 2.7 1.1 6.7l4 3.1c1-2.9 3.7-5 6.9-5z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
           <p class="switch-hint">
             Already have an account? <button type="button" class="text-link-btn js-switch-mode" data-mode="login">Sign in</button>
           </p>
@@ -658,8 +672,8 @@
             .eq("id", data.user.id)
             .maybeSingle();
 
-          window.location.href = profile?.role === "admin" ? "/admin" : "/products.html";
-          return { ok: true, message: "Signed in. Redirecting..." };
+          window.location.href = profile?.role === "admin" ? "/admin" : "/index.html";
+          return { ok: true, message: "Signed in. Redirecting to home..." };
         } catch {
           return { ok: false, message: "Unable to sign in right now. Please try again." };
         }
@@ -674,10 +688,18 @@
           });
           if (error) return { ok: false, message: error.message };
           if (data?.session) {
-            window.location.href = "/products.html";
-            return { ok: true, message: "Account created! Redirecting..." };
+            window.location.href = "/index.html";
+            return { ok: true, message: "Account created! Redirecting to home..." };
           }
-          return { ok: true, message: `Verification link sent to ${email}. Please check your inbox.` };
+          // Try immediate sign-in if email confirmation is disabled; otherwise switch to Sign In tab
+          const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
+          if (loginData?.session) {
+            window.location.href = "/index.html";
+            return { ok: true, message: "Account created! Redirecting to home..." };
+          }
+          document.getElementById("loginEmail").value = email;
+          switchMode("login");
+          return { ok: true, message: "Account created! Please sign in to continue." };
         } catch {
           return { ok: false, message: "Unable to create account right now." };
         }
@@ -687,7 +709,7 @@
         try {
           const { error } = await supabase.auth.signInWithOAuth({
             provider: "google",
-            options: { redirectTo: `${window.location.origin}/products.html` }
+            options: { redirectTo: `${window.location.origin}/index.html` }
           });
           if (error) return { ok: false, message: error.message };
           return { ok: true, message: "Redirecting to Google..." };
@@ -822,9 +844,11 @@
       setStatus(res.message);
     });
 
-    document.getElementById("googleAuthBtn").addEventListener("click", async () => {
-      const res = await authService.googleSignIn();
-      setStatus(res.message);
+    document.querySelectorAll(".js-google-auth").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const res = await authService.googleSignIn();
+        setStatus(res.message);
+      });
     });
 
     document.getElementById("forgotPwBtn").addEventListener("click", async () => {
