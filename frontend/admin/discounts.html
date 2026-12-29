@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Admin Discounts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/styles/admin.css" />
+</head>
+<body>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading Discounts...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { createAdminSupabase, checkAdminSession, renderAdminLogin, renderAdminShell, renderAdminLoading, esc, formatINR } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+    let state = { session: null, products: [], discounts: [], banner: "" };
+
+    function getDiscountState(d) {
+      if (!d.active) return "Inactive";
+      const now = Date.now();
+      if (d.starts_at && new Date(d.starts_at).getTime() > now) return "Scheduled";
+      if (d.ends_at && new Date(d.ends_at).getTime() < now) return "Expired";
+      return "Active Now";
+    }
+
+    async function fetchAll() {
+      const [prodRes, discRes] = await Promise.all([
+        supabase.from("products").select("id, name, variant, price").order("created_at", { ascending: true }),
+        supabase.from("discounts").select("*").order("created_at", { ascending: false })
+      ]);
+      state.products = prodRes.data || [];
+      state.discounts = discRes.data || [];
+    }
+
+    function render() {
+      const prodMap = new Map(state.products.map((p) => [p.id, `${p.name} (${p.variant})`]));
+      const activeNow = state.discounts.filter((d) => getDiscountState(d) === "Active Now").length;
+      const scheduled = state.discounts.filter((d) => getDiscountState(d) === "Scheduled").length;
+
+      const html = `
+        ${state.banner ? `<div class="admin-card" style="padding:12px 18px;margin-bottom:16px;background:#eef7f0;border-color:#b7dec0;color:#1a532d;">${esc(state.banner)}</div>` : ""}
+
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="admin-card"><div class="kpi-label">Active Now</div><div class="kpi-value">${activeNow}</div></div>
+          <div class="admin-card"><div class="kpi-label">Scheduled</div><div class="kpi-value">${scheduled}</div></div>
+          <div class="admin-card"><div class="kpi-label">Total Campaigns</div><div class="kpi-value">${state.discounts.length}</div></div>
+        </div>
+
+        <div class="admin-card" style="margin-bottom:20px;">
+          <h2 class="admin-heading" style="font-size:1.5rem;margin-bottom:12px;">Create Discount Campaign</h2>
+          <form id="discountForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+            <div class="admin-field"><label for="dName">Campaign Name *</label><input id="dName" required placeholder="e.g. Herbal Glow 10%" /></div>
+            <div class="admin-field">
+              <label for="dProd">Applies To</label>
+              <select id="dProd">
+                <option value="">All Products (Site-Wide)</option>
+                ${state.products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.variant)})</option>`).join("")}
+              </select>
+            </div>
+            <div class="admin-field"><label for="dPercent">Percent Off (%)</label><input id="dPercent" type="number" min="0" max="100" value="0" /></div>
+            <div class="admin-field"><label for="dFlat">OR Flat Off (₹)</label><input id="dFlat" type="number" min="0" value="0" /></div>
+            <div class="admin-field"><label for="dMinQty">Min Quantity</label><input id="dMinQty" type="number" min="1" value="1" /></div>
+            <div class="admin-field"><label for="dStart">Starts At</label><input id="dStart" type="datetime-local" /></div>
+            <div class="admin-field"><label for="dEnd">Ends At</label><input id="dEnd" type="datetime-local" /></div>
+            <div style="display:flex;align-items:flex-end;"><button type="submit" class="admin-btn">+ Create Discount</button></div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h2 class="admin-heading" style="font-size:1.5rem;margin-bottom:12px;">Discounts</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Target</th><th>Offer</th><th>Min Qty</th><th>Window</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${state.discounts.map((d) => {
+                  const st = getDiscountState(d);
+                  return `
+                    <tr>
+                      <td><strong>${esc(d.name)}</strong></td>
+                      <td>${d.product_id ? esc(prodMap.get(d.product_id) || "Product") : "Site-Wide"}</td>
+                      <td>${Number(d.percent_off) > 0 ? `${Number(d.percent_off)}% OFF` : formatINR(d.flat_off) + " OFF"}</td>
+                      <td>${Number(d.min_quantity)}</td>
+                      <td style="font-size:.8rem;color:var(--admin-earth);">${d.starts_at ? new Date(d.starts_at).toLocaleDateString() : "Now"} → ${d.ends_at ? new Date(d.ends_at).toLocaleDateString() : "No expiry"}</td>
+                      <td><span class="status-badge">${esc(st)}</span></td>
+                      <td><button type="button" class="admin-btn admin-btn-outline js-toggle-disc" data-id="${esc(d.id)}" data-active="${d.active}" style="padding:5px 12px;font-size:.76rem;">${d.active ? "Deactivate" : "Activate"}</button></td>
+                    </tr>
+                  `;
+                }).join("") || `<tr><td colspan="7">No discount campaigns created yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      renderAdminShell(root, "discounts", "Discounts", html, supabase, state.session.user.email, async () => { await fetchAll(); render(); });
+
+      document.getElementById("discountForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const prodId = document.getElementById("dProd").value || null;
+        const pct = Number(document.getElementById("dPercent").value || 0);
+        const flat = Number(document.getElementById("dFlat").value || 0);
+        const minQty = Number(document.getElementById("dMinQty").value || 1);
+        if (pct < 0 || pct > 100 || flat < 0 || minQty < 1) {
+          state.banner = "Discount amounts cannot be negative (and % must be 0–100, min quantity >= 1).";
+          render();
+          return;
+        }
+        const payload = {
+          name: document.getElementById("dName").value.trim(),
+          product_id: prodId,
+          percent_off: pct,
+          flat_off: pct > 0 ? 0 : flat,
+          min_quantity: minQty,
+          starts_at: document.getElementById("dStart").value ? new Date(document.getElementById("dStart").value).toISOString() : null,
+          ends_at: document.getElementById("dEnd").value ? new Date(document.getElementById("dEnd").value).toISOString() : null,
+          active: true
+        };
+        const { error } = await supabase.from("discounts").insert(payload);
+        if (!error && prodId) {
+          await supabase.from("products").update({
+            discount_type: pct > 0 ? "percent" : flat > 0 ? "flat" : "none",
+            discount_value: pct > 0 ? pct : flat
+          }).eq("id", prodId);
+        }
+        state.banner = error ? error.message : "Discount campaign created and synced.";
+        await fetchAll();
+        render();
+      });
+
+      document.querySelectorAll(".js-toggle-disc").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const next = b.dataset.active !== "true";
+          await supabase.from("discounts").update({ active: next }).eq("id", b.dataset.id);
+          state.banner = `Discount ${next ? "activated" : "deactivated"}.`;
+          await fetchAll();
+          render();
+        });
+      });
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "discounts", "Discounts");
+      const session = await checkAdminSession(supabase);
+      if (!session) { renderAdminLogin(root, supabase, async (s) => { state.session = s; await fetchAll(); render(); }); return; }
+      state.session = session;
+      await fetchAll();
+      render();
+    })();
+  </script>
+</body>
+</html>

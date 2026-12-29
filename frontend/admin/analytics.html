@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Admin Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/styles/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    .charts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; margin-bottom:20px; }
+    .chart-box { position:relative; height:300px; width:100%; }
+  </style>
+</head>
+<body>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading Analytics...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { createAdminSupabase, checkAdminSession, renderAdminLogin, renderAdminShell, renderAdminLoading, esc, formatINR } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+
+    async function loadAnalytics(session) {
+      const [prodRes, orderRes, itemRes, cartRes, eventRes] = await Promise.all([
+        supabase.from("products").select("id, name, variant, price, discount_type, discount_value, stock"),
+        supabase.from("orders").select("id, user_id, full_name, email, order_status, total_amount, created_at").order("created_at", { ascending: true }),
+        supabase.from("order_items").select("order_id, product_id, product_name, product_variant, quantity, line_total"),
+        supabase.from("cart_items").select("user_id, quantity, products(price)"),
+        supabase.from("events").select("event_type, product_id")
+      ]);
+
+      const products = prodRes.data || [];
+      const orders = (orderRes.data || []).filter((o) => o.order_status !== "cancelled");
+      const items = itemRes.data || [];
+      const carts = cartRes.data || [];
+      const events = eventRes.data || [];
+
+      const validOrderIds = new Set(orders.map((o) => o.id));
+      const perfMap = new Map();
+      for (const p of products) {
+        perfMap.set(p.id, {
+          name: `${p.name} (${p.variant})`,
+          units: 0,
+          revenue: 0,
+          views: 0,
+          adds: 0,
+          stock: p.stock,
+          discount: p.discount_type !== "none" && p.discount_value > 0 ? `${p.discount_value}${p.discount_type === "percent" ? "%" : "₹"}` : "—"
+        });
+      }
+
+      for (const it of items) {
+        if (!validOrderIds.has(it.order_id)) continue;
+        const row = perfMap.get(it.product_id) || { name: `${it.product_name} (${it.product_variant})`, units: 0, revenue: 0, views: 0, adds: 0, stock: 0, discount: "—" };
+        row.units += Number(it.quantity || 0);
+        row.revenue += Number(it.line_total || 0);
+        perfMap.set(it.product_id, row);
+      }
+
+      for (const ev of events) {
+        const row = perfMap.get(ev.product_id);
+        if (!row) continue;
+        if (ev.event_type === "view") row.views += 1;
+        if (ev.event_type === "add_to_cart") row.adds += 1;
+      }
+
+      const sortedPerf = Array.from(perfMap.values()).sort((a, b) => b.revenue - a.revenue);
+      const highest = sortedPerf[0];
+      const least = sortedPerf[sortedPerf.length - 1];
+
+      // Daily revenue trend
+      const dailyMap = new Map();
+      for (const o of orders) {
+        const day = new Date(o.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+        dailyMap.set(day, (dailyMap.get(day) || 0) + Number(o.total_amount || 0));
+      }
+
+      // Top customers by LTV
+      const custMap = new Map();
+      for (const o of orders) {
+        const k = o.email || o.full_name || o.user_id;
+        const cur = custMap.get(k) || { name: o.full_name, email: o.email || "Guest", orders: 0, ltv: 0 };
+        cur.orders += 1;
+        cur.ltv += Number(o.total_amount || 0);
+        custMap.set(k, cur);
+      }
+      const topCustomers = Array.from(custMap.values()).sort((a, b) => b.ltv - a.ltv).slice(0, 5);
+
+      const abandonedValue = carts.reduce((s, c) => s + Number(c.quantity || 0) * Number(c.products?.price || 0), 0);
+      const totalCartUsers = new Set(carts.map((c) => c.user_id)).size;
+      const abandonedRate = totalCartUsers + orders.length > 0 ? Math.round((totalCartUsers / (totalCartUsers + orders.length)) * 100) : 0;
+
+      const html = `
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="admin-card"><div class="kpi-label">Highest Selling / Revenue</div><div class="kpi-value" style="font-size:1.25rem;">${esc(highest?.name || "—")}</div><div style="font-size:.82rem;color:var(--admin-earth);">${highest?.units || 0} units · ${formatINR(highest?.revenue || 0)}</div></div>
+          <div class="admin-card"><div class="kpi-label">Least Selling / Revenue</div><div class="kpi-value" style="font-size:1.25rem;">${esc(least?.name || "—")}</div><div style="font-size:.82rem;color:var(--admin-earth);">${least?.units || 0} units · ${formatINR(least?.revenue || 0)}</div></div>
+          <div class="admin-card"><div class="kpi-label">Abandoned Cart Rate</div><div class="kpi-value">${abandonedRate}%</div><div style="font-size:.82rem;color:var(--admin-earth);">Value: ${formatINR(abandonedValue)}</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="admin-card">
+            <h2 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Revenue &amp; Units by Product (Highest → Least)</h2>
+            <div class="chart-box"><canvas id="prodPerfChart"></canvas></div>
+          </div>
+          <div class="admin-card">
+            <h2 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Daily Revenue Trend</h2>
+            <div class="chart-box"><canvas id="revTrendChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="admin-card">
+            <h2 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Product Performance Breakdown</h2>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Product</th><th>Units Sold</th><th>Revenue Generated</th><th>Stock</th><th>Discount</th></tr></thead>
+                <tbody>
+                  ${sortedPerf.map((p) => `
+                    <tr>
+                      <td><strong>${esc(p.name)}</strong></td>
+                      <td>${p.units}</td>
+                      <td><strong>${formatINR(p.revenue)}</strong></td>
+                      <td>${Number(p.stock)}</td>
+                      <td>${esc(p.discount)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Top Customers by LTV</h2>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Customer</th><th>Orders</th><th>LTV</th></tr></thead>
+                <tbody>
+                  ${topCustomers.map((c) => `
+                    <tr>
+                      <td><strong>${esc(c.name)}</strong><br /><span style="font-size:.78rem;color:var(--admin-earth);">${esc(c.email)}</span></td>
+                      <td>${c.orders}</td>
+                      <td><strong>${formatINR(c.ltv)}</strong></td>
+                    </tr>
+                  `).join("") || `<tr><td colspan="3">No completed orders yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderAdminShell(root, "analytics", "Analytics", html, supabase, session.user.email, () => loadAnalytics(session));
+
+      if (window.Chart) {
+        new window.Chart(document.getElementById("prodPerfChart"), {
+          type: "bar",
+          data: {
+            labels: sortedPerf.map((p) => p.name),
+            datasets: [
+              { label: "Revenue (₹)", data: sortedPerf.map((p) => p.revenue), backgroundColor: "#254D32", borderRadius: 6 },
+              { label: "Units Sold", data: sortedPerf.map((p) => p.units), backgroundColor: "#B99A56", borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+
+        new window.Chart(document.getElementById("revTrendChart"), {
+          type: "line",
+          data: {
+            labels: Array.from(dailyMap.keys()),
+            datasets: [{
+              label: "Revenue (₹)",
+              data: Array.from(dailyMap.values()),
+              borderColor: "#254D32",
+              backgroundColor: "rgba(37, 77, 50, 0.14)",
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "analytics", "Analytics");
+      const session = await checkAdminSession(supabase);
+      if (!session) { renderAdminLogin(root, supabase, loadAnalytics); return; }
+      await loadAnalytics(session);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Cart — HEE SUN</title>
+  <meta name="description" content="Review your selected HEE SUN herbal hair-care formulations." />
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .cart-hero {
+      background: linear-gradient(135deg, #1b3a24 0%, #254D32 58%, #345e3e 100%);
+      color: var(--cream);
+      padding: 120px 0 44px;
+      text-align: center;
+    }
+
+    .cart-hero h1 {
+      color: var(--cream);
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin: 10px 0 10px;
+    }
+
+    .cart-hero p {
+      color: rgba(250, 246, 237, 0.85);
+      margin: 0 auto;
+      max-width: 560px;
+    }
+
+    .cart-section {
+      padding: 52px 0 88px;
+      background: var(--cream);
+      min-height: 56vh;
+    }
+
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 0.9fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .cart-status {
+      font-size: 0.92rem;
+      color: var(--earth);
+      margin-bottom: 18px;
+      min-height: 22px;
+    }
+
+    .cart-status.is-error {
+      color: #8b2635;
+      font-weight: 500;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cart-item {
+      background: #ffffff;
+      border: 1px solid rgba(185, 154, 86, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 88px 1fr auto;
+      gap: 18px;
+      align-items: center;
+      box-shadow: 0 10px 24px rgba(37, 77, 50, 0.06);
+    }
+
+    .cart-item-img-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #f3ebda 0%, #e9d9bc 100%);
+      display: grid;
+      place-items: center;
+      padding: 8px;
+    }
+
+    .cart-item-img-wrap img {
+      max-width: 100%;
+      max-height: 72px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .cart-item-info h2 {
+      font-size: 1.25rem;
+      color: var(--forest);
+      margin: 0 0 4px;
+    }
+
+    .cart-item-meta {
+      font-size: 0.85rem;
+      color: var(--earth);
+      margin: 0 0 6px;
+    }
+
+    .cart-item-unit {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--forest);
+      margin: 0;
+    }
+
+    .cart-item-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(37, 77, 50, 0.22);
+      border-radius: 999px;
+      background: var(--cream);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--forest);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 200ms ease;
+    }
+
+    .qty-btn:hover:not(:disabled),
+    .qty-btn:focus-visible:not(:disabled) {
+      background: var(--beige);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 30px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .cart-line-total {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .remove-btn {
+      border: 0;
+      background: none;
+      color: #8b2635;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      text-decoration: underline;
+    }
+
+    .remove-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .cart-summary-card {
+      background: #ffffff;
+      border: 1px solid rgba(185, 154, 86, 0.35);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 12px 30px rgba(37, 77, 50, 0.08);
+      position: sticky;
+      top: 104px;
+    }
+
+    .cart-summary-card h2 {
+      font-size: 1.5rem;
+      color: var(--forest);
+      margin: 0 0 18px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(37, 77, 50, 0.1);
+      font-size: 0.95rem;
+      color: var(--forest);
+    }
+
+    .summary-row.is-total {
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-bottom: 0;
+      padding-top: 14px;
+    }
+
+    .summary-note {
+      font-size: 0.8rem;
+      color: var(--earth);
+      margin: 10px 0 18px;
+      line-height: 1.5;
+    }
+
+    .checkout-placeholder-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--forest);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .empty-cart-box {
+      background: #ffffff;
+      border: 1px solid rgba(185, 154, 86, 0.28);
+      border-radius: 20px;
+      padding: 44px 24px;
+      text-align: center;
+    }
+
+    .empty-cart-box h2 {
+      color: var(--forest);
+      margin: 0 0 8px;
+    }
+
+    .empty-cart-box p {
+      color: var(--earth);
+      margin: 0 0 22px;
+    }
+
+    .cart-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: var(--cream);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .cart-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #16281b;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-summary-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .cart-item {
+        grid-template-columns: 72px 1fr;
+      }
+      .cart-item-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="44" height="44" />
+        <span class="brand-wordmark">HEE SUN</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="products.html" class="nav-link">All Products</a>
+        <a href="ingredients.html" class="nav-link">Ingredients</a>
+        <a href="story.html" class="nav-link">Our Story</a>
+        <a href="builder.html" class="nav-link">Formula Builder</a>
+        <a href="profile.html" class="nav-link">Profile</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="cart.html" class="cart-pill-link" aria-label="View shopping cart" aria-current="page">
+          <span>Cart</span>
+          <span class="cart-count-badge" id="headerCartCount">0</span>
+        </a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+    <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="products.html" class="mobile-nav-link">All Products</a>
+      <a href="cart.html" class="mobile-nav-link">Cart</a>
+      <a href="profile.html" class="mobile-nav-link">Profile</a>
+      <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
+      <a href="story.html" class="mobile-nav-link">Our Story</a>
+      <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
+      <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="cart-hero">
+      <div class="container">
+        <span class="section-eyebrow light">PERSONAL SELECTION</span>
+        <h1>Your HEE SUN Cart</h1>
+        <p>Your selections are saved securely to your session in Supabase. Adjust quantities or continue browsing our formulations.</p>
+      </div>
+    </section>
+
+    <section class="cart-section" aria-label="Shopping Cart">
+      <div class="container">
+        <div class="cart-status" id="cartStatus" role="status" aria-live="polite">
+          Loading your cart...
+        </div>
+
+        <div class="cart-layout">
+          <div id="cartItemsContainer"></div>
+
+          <aside class="cart-summary-card" aria-label="Order Summary">
+            <h2>Summary</h2>
+            <div class="summary-row">
+              <span>Items</span>
+              <span id="summaryItemCount">0</span>
+            </div>
+            <div class="summary-row is-total">
+              <span>Estimated Subtotal</span>
+              <span id="summarySubtotal">Rs 0/-</span>
+            </div>
+            <p class="summary-note">
+              Display estimate only. Authoritative prices, stock checks, and payment verification will be calculated server-side via Supabase Edge Functions at checkout.
+            </p>
+            <a href="checkout.html" class="checkout-placeholder-btn" id="checkoutBtn" style="display:block; text-align:center; text-decoration:none; opacity:1; cursor:pointer;">
+              Proceed to Checkout →
+            </a>
+            <div style="margin-top: 14px; text-align: center;">
+              <a href="products.html" class="btn-outline" style="width: 100%; justify-content: center;">← Continue Shopping</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img src="assets/logo.png" alt="HEE SUN logo" width="48" height="48" loading="lazy" />
+          <span>HEE SUN</span>
+        </div>
+        <p>Traditional Indian herbal hair care crafted with authentic botanicals. Ancient wisdom. Modern rituals.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <a href="products.html">All Products</a>
+        <a href="cart.html">Your Cart</a>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="ingredients.html">Botanical Ingredients</a>
+        <a href="story.html">Our Herbal Philosophy</a>
+        <a href="index.html#ritual">Hair-Care Ritual</a>
+        <a href="index.html#contact">Contact &amp; Enquiry</a>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <a href="tel:+919444729298">+91 94447 29298</a>
+        <a href="mailto:heesun.info@gmail.com">heesun.info@gmail.com</a>
+        <a href="https://wa.me/919444729298" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <span style="display:block;margin-top:6px;font-size:0.86rem;opacity:0.85;">Plot No 4, 1st Street, KGK Nagar, Keelkattalai, Chennai - 600117</span>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 HEE SUN. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config/supabase.js";
+    import { getEffectivePrice } from "./utils/pricing.js";
+
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("is-open");
+        mobileBtn.classList.toggle("is-open", isOpen);
+        mobileBtn.setAttribute("aria-expanded", String(isOpen));
+        mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+      });
+    }
+
+    const cartStatus = document.getElementById("cartStatus");
+    const cartItemsContainer = document.getElementById("cartItemsContainer");
+    const headerCartCount = document.getElementById("headerCartCount");
+    const summaryItemCount = document.getElementById("summaryItemCount");
+    const summarySubtotal = document.getElementById("summarySubtotal");
+
+    function setStatus(message, isError = false) {
+      cartStatus.textContent = message;
+      cartStatus.classList.toggle("is-error", isError);
+    }
+
+    function isSafeImagePath(url) {
+      if (typeof url !== "string" || !url.trim()) return false;
+      return url.startsWith("assets/") || url.startsWith("https://");
+    }
+
+    function isConfigPlaceholder() {
+      return (
+        !SUPABASE_URL ||
+        !SUPABASE_PUBLISHABLE_KEY ||
+        SUPABASE_URL.includes("YOUR_PROJECT_REF") ||
+        SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE")
+      );
+    }
+
+    if (isConfigPlaceholder()) {
+      setStatus(
+        "Supabase config needed: paste your Project URL and Publishable key into frontend/config/supabase.js.",
+        true
+      );
+    } else {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+      async function ensureSession() {
+        const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+        if (sessionErr) throw sessionErr;
+        if (sessionData?.session?.user) {
+          return sessionData.session.user;
+        }
+        const { data: anonData, error: anonErr } = await supabase.auth.signInAnonymously();
+        if (anonErr) throw anonErr;
+        return anonData.user;
+      }
+
+      async function loadCart(userId) {
+        const { data, error } = await supabase
+          .from("cart_items")
+          .select("id, quantity, product_id, products(id, name, variant, price, discount_type, discount_value, stock, image_url, active)")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: true });
+
+        if (error) throw error;
+        return data || [];
+      }
+
+      async function updateQuantity(userId, item, nextQty) {
+        try {
+          if (nextQty <= 0) {
+            await removeItem(userId, item.id);
+            return;
+          }
+          const maxStock = Number(item.products?.stock ?? 0);
+          if (maxStock > 0 && nextQty > maxStock) {
+            setStatus(`Only ${maxStock} units available for ${item.products.name}.`, true);
+            return;
+          }
+          const { error } = await supabase
+            .from("cart_items")
+            .update({ quantity: nextQty })
+            .eq("id", item.id)
+            .eq("user_id", userId);
+          if (error) throw error;
+
+          const items = await loadCart(userId);
+          renderCart(items, userId);
+          setStatus("Cart updated.");
+        } catch (err) {
+          console.error("Update quantity error:", err);
+          setStatus("Could not update quantity. Please try again.", true);
+        }
+      }
+
+      async function removeItem(userId, cartItemId) {
+        try {
+          const { error } = await supabase
+            .from("cart_items")
+            .delete()
+            .eq("id", cartItemId)
+            .eq("user_id", userId);
+          if (error) throw error;
+
+          const items = await loadCart(userId);
+          renderCart(items, userId);
+          setStatus("Item removed from cart.");
+        } catch (err) {
+          console.error("Remove item error:", err);
+          setStatus("Could not remove item. Please try again.", true);
+        }
+      }
+
+      function renderCart(items, userId) {
+        cartItemsContainer.textContent = "";
+
+        const validItems = items.filter((row) => row.products);
+        const totalCount = validItems.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+        const subtotal = validItems.reduce(
+          (sum, row) => sum + Number(row.quantity || 0) * getEffectivePrice(row.products),
+          0
+        );
+
+        headerCartCount.textContent = String(totalCount);
+        summaryItemCount.textContent = String(totalCount);
+        summarySubtotal.textContent = `Rs ${subtotal}/-`;
+        const checkoutBtn = document.getElementById("checkoutBtn");
+        if (checkoutBtn) {
+          const hasItems = validItems.length > 0;
+          checkoutBtn.style.pointerEvents = hasItems ? "auto" : "none";
+          checkoutBtn.style.opacity = hasItems ? "1" : "0.55";
+          checkoutBtn.setAttribute("aria-disabled", String(!hasItems));
+        }
+
+        if (validItems.length === 0) {
+          const emptyBox = document.createElement("div");
+          emptyBox.className = "empty-cart-box";
+
+          const h2 = document.createElement("h2");
+          h2.textContent = "Your cart is empty";
+
+          const p = document.createElement("p");
+          p.textContent = "Explore our Ayurvedic hair oil, shampoo, and shikakai powder formulations.";
+
+          const cta = document.createElement("a");
+          cta.href = "products.html";
+          cta.className = "btn-cream";
+          cta.style.background = "var(--forest)";
+          cta.style.color = "var(--cream)";
+          cta.textContent = "Browse All Products";
+
+          emptyBox.append(h2, p, cta);
+          cartItemsContainer.appendChild(emptyBox);
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "cart-list";
+
+        for (const item of validItems) {
+          const product = item.products;
+          const qty = Number(item.quantity);
+          const unitPrice = getEffectivePrice(product);
+
+          const row = document.createElement("article");
+          row.className = "cart-item";
+
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "cart-item-img-wrap";
+          const img = document.createElement("img");
+          img.src = isSafeImagePath(product.image_url) ? product.image_url : "assets/logo.png";
+          img.alt = `${product.name} (${product.variant})`;
+          imgWrap.appendChild(img);
+
+          const info = document.createElement("div");
+          info.className = "cart-item-info";
+          const title = document.createElement("h2");
+          title.textContent = product.name;
+          const meta = document.createElement("p");
+          meta.className = "cart-item-meta";
+          meta.textContent = `Variant: ${product.variant}`;
+          const unit = document.createElement("p");
+          unit.className = "cart-item-unit";
+          unit.textContent = `Rs ${unitPrice}/- each`;
+          info.append(title, meta, unit);
+
+          const actions = document.createElement("div");
+          actions.className = "cart-item-actions";
+
+          const stepper = document.createElement("div");
+          stepper.className = "qty-stepper";
+
+          const decBtn = document.createElement("button");
+          decBtn.type = "button";
+          decBtn.className = "qty-btn";
+          decBtn.textContent = "−";
+          decBtn.setAttribute("aria-label", `Decrease quantity of ${product.name}`);
+
+          const qtyVal = document.createElement("span");
+          qtyVal.className = "qty-val";
+          qtyVal.textContent = String(qty);
+
+          const incBtn = document.createElement("button");
+          incBtn.type = "button";
+          incBtn.className = "qty-btn";
+          incBtn.textContent = "+";
+          incBtn.setAttribute("aria-label", `Increase quantity of ${product.name}`);
+          incBtn.disabled = qty >= Number(product.stock || 0);
+
+          decBtn.addEventListener("click", () => {
+            decBtn.disabled = true;
+            incBtn.disabled = true;
+            updateQuantity(userId, item, qty - 1);
+          });
+
+          incBtn.addEventListener("click", () => {
+            decBtn.disabled = true;
+            incBtn.disabled = true;
+            updateQuantity(userId, item, qty + 1);
+          });
+
+          stepper.append(decBtn, qtyVal, incBtn);
+
+          const lineTotal = document.createElement("div");
+          lineTotal.className = "cart-line-total";
+          lineTotal.textContent = `Rs ${unitPrice * qty}/-`;
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "remove-btn";
+          removeBtn.textContent = "Remove";
+          removeBtn.setAttribute("aria-label", `Remove ${product.name} from cart`);
+          removeBtn.addEventListener("click", () => {
+            removeBtn.disabled = true;
+            removeItem(userId, item.id);
+          });
+
+          actions.append(stepper, lineTotal, removeBtn);
+          row.append(imgWrap, info, actions);
+          list.appendChild(row);
+        }
+
+        cartItemsContainer.appendChild(list);
+      }
+
+      (async function init() {
+        try {
+          const user = await ensureSession();
+          const items = await loadCart(user.id);
+          renderCart(items, user.id);
+          setStatus(items.length ? `Loaded ${items.length} item(s) in your cart.` : "Your cart is currently empty.");
+
+          supabase
+            .channel("cart-products-realtime")
+            .on(
+              "postgres_changes",
+              { event: "*", schema: "public", table: "products" },
+              async () => {
+                const refreshed = await loadCart(user.id);
+                renderCart(refreshed, user.id);
+              }
+            )
+            .subscribe();
+        } catch (err) {
+          console.error("Cart initialization error:", err);
+          setStatus("Unable to load your cart right now. Please check your Supabase configuration.", true);
+        }
+      })();
+    }
+  </script>
+  <script type="module" src="utils/navAuth.js"></script>
+</body>
+</html>

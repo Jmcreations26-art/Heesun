@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — HEE SUN</title>
+  <meta name="description" content="Manage your HEE SUN profile, password, delivery addresses, and track your orders in real time." />
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      background: #f6f5f2;
+      color: var(--forest);
+    }
+
+    .account-main {
+      padding: 112px 0 84px;
+      min-height: 75vh;
+    }
+
+    .account-heading {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      color: var(--forest);
+      margin: 0 0 26px;
+    }
+
+    .account-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .account-sidebar {
+      background: #ffffff;
+      border: 1px solid #e8e5de;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(37, 77, 50, 0.04);
+    }
+
+    .account-welcome {
+      padding: 20px 22px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--forest);
+      border-bottom: 1px solid #efede8;
+    }
+
+    .account-nav {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .account-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 22px;
+      border: 0;
+      border-bottom: 1px solid #f2f0eb;
+      background: #ffffff;
+      color: #2f3b32;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .account-nav-btn:last-child {
+      border-bottom: 0;
+    }
+
+    .account-nav-btn:hover {
+      background: #f7f5f0;
+    }
+
+    .account-nav-btn.is-active {
+      background: #efece6;
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    .account-nav-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .account-nav-icon {
+      width: 18px;
+      height: 18px;
+      color: #4b574e;
+      flex-shrink: 0;
+    }
+
+    .account-chevron {
+      font-size: 0.95rem;
+      color: #9aa09b;
+    }
+
+    .account-panel {
+      background: #ffffff;
+      border: 1px solid #e8e5de;
+      border-radius: 12px;
+      padding: 28px 30px;
+      box-shadow: 0 8px 24px rgba(37, 77, 50, 0.04);
+      min-height: 420px;
+    }
+
+    .panel-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--forest);
+      margin: 0 0 20px;
+    }
+
+    .orders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .order-card {
+      border: 1px solid #e6e4de;
+      border-radius: 8px;
+      padding: 20px 22px;
+      background: #ffffff;
+      transition: border-color 200ms ease;
+    }
+
+    .order-card:hover {
+      border-color: #c8c2b4;
+    }
+
+    .order-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .order-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .order-thumb-box {
+      width: 64px;
+      height: 76px;
+      border-radius: 6px;
+      background: #f5f2ea;
+      border: 1px solid #ece8de;
+      display: grid;
+      place-items: center;
+      padding: 6px;
+    }
+
+    .order-thumb-box img {
+      max-width: 100%;
+      max-height: 62px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .order-action-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .view-order-btn {
+      padding: 9px 18px;
+      border: 1.5px solid #254D32;
+      background: #ffffff;
+      color: #254D32;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .view-order-btn:hover {
+      background: #254D32;
+      color: #ffffff;
+    }
+
+    .order-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding-top: 4px;
+    }
+
+    .meta-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #3a443c;
+      margin-bottom: 4px;
+    }
+
+    .meta-val {
+      font-size: 0.88rem;
+      color: #4f5951;
+    }
+
+    .status-text {
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status-text.is-delivered { color: #1e7e45; }
+    .status-text.is-transit { color: #c77d19; }
+    .status-text.is-placed { color: #6b7280; }
+    .status-text.is-cancelled { color: #b42318; }
+
+    .order-details-drawer {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #efede8;
+    }
+
+    .order-progress {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .prog-step {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #8a948c;
+      padding-top: 6px;
+      border-top: 3px solid #e2dfd7;
+      text-transform: capitalize;
+    }
+
+    .prog-step.is-done {
+      color: var(--forest);
+      border-top-color: var(--forest);
+    }
+
+    .drawer-items-list {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+      font-size: 0.86rem;
+    }
+
+    .drawer-items-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-addr {
+      font-size: 0.82rem;
+      color: var(--earth);
+    }
+
+    .p-form-grid {
+      max-width: 480px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .p-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--earth);
+      margin-bottom: 6px;
+    }
+
+    .p-field input,
+    .p-field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #dcd8ce;
+      background: #faf9f6;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--forest);
+    }
+
+    .p-field input:focus,
+    .p-field textarea:focus {
+      outline: none;
+      border-color: var(--forest);
+      background: #ffffff;
+    }
+
+    .p-field input[readonly] {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .p-btn {
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--forest);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 200ms ease;
+    }
+
+    .p-btn:hover:not(:disabled) {
+      background: var(--botanical);
+    }
+
+    .p-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .p-btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--forest);
+      color: var(--forest);
+    }
+
+    .p-btn-outline:hover:not(:disabled) {
+      background: rgba(37, 77, 50, 0.07);
+    }
+
+    .p-status {
+      font-size: 0.86rem;
+      color: var(--forest);
+      min-height: 20px;
+    }
+
+    .p-status.is-error {
+      color: #b42318;
+      font-weight: 500;
+    }
+
+    .address-card {
+      border: 1px solid #e6e4de;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #faf9f6;
+      font-size: 0.88rem;
+    }
+
+    .auth-gate-card {
+      max-width: 520px;
+      margin: 24px auto;
+      background: #ffffff;
+      border: 1px solid #e8e5de;
+      border-radius: 16px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(37, 77, 50, 0.05);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 860px) {
+      .account-layout {
+        grid-template-columns: 1fr;
+      }
+      .order-meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .account-panel {
+        padding: 20px 16px;
+      }
+      .order-card-top {
+        flex-direction: column;
+      }
+      .order-action-col {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .order-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .account-panel {
+        padding: 16px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="44" height="44" />
+        <span class="brand-wordmark">HEE SUN</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="products.html" class="nav-link">All Products</a>
+        <a href="ingredients.html" class="nav-link">Ingredients</a>
+        <a href="story.html" class="nav-link">Our Story</a>
+        <a href="builder.html" class="nav-link">Formula Builder</a>
+        <a href="profile.html" class="nav-link is-active">Profile</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="cart.html" class="nav-cta" style="text-decoration:none;">CART</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+    <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="products.html" class="mobile-nav-link">All Products</a>
+      <a href="cart.html" class="mobile-nav-link">Cart</a>
+      <a href="profile.html" class="mobile-nav-link">Profile</a>
+      <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
+      <a href="story.html" class="mobile-nav-link">Our Story</a>
+      <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
+    </nav>
+  </div>
+
+  <main class="account-main">
+    <div class="container">
+      <h1 class="account-heading">My account</h1>
+
+      <div class="auth-gate-card is-hidden" id="authGate">
+        <h2 style="color:var(--forest);margin:0 0 10px;">Sign in to view your account</h2>
+        <p style="color:var(--earth);margin:0 0 22px;">
+          Sign in with Email or Google to view your orders, personal data, saved addresses, and password settings.
+        </p>
+        <a href="auth.html" class="p-btn" style="display:inline-block;text-decoration:none;">Sign In / Create Account →</a>
+      </div>
+
+      <div class="account-layout is-hidden" id="accountLayout">
+        <!-- Left Sidebar Menu (matching reference) -->
+        <aside class="account-sidebar" aria-label="Account sections">
+          <div class="account-welcome" id="welcomeLabel">Welcome</div>
+          <nav class="account-nav">
+            <button type="button" class="account-nav-btn is-active" data-tab="orders">
+              <span class="account-nav-left">
+                <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"></path>
+                  <path d="M3.3 8.2L12 13l8.7-4.8M12 13v9"></path>
+                </svg>
+                <span>Orders</span>
+              </span>
+              <span class="account-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="account-nav-btn" data-tab="personal">
+              <span class="account-nav-left">
+                <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5"></path>
+                </svg>
+                <span>Personal data</span>
+              </span>
+              <span class="account-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="account-nav-btn" data-tab="password">
+              <span class="account-nav-left">
+                <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="4" y="11" width="16" height="9" rx="2"></rect>
+                  <path d="M8 11V7a4 4 0 1 1 8 0v4"></path>
+                </svg>
+                <span>Change password</span>
+              </span>
+              <span class="account-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="account-nav-btn" data-tab="addresses">
+              <span class="account-nav-left">
+                <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+                </svg>
+                <span>Addresses</span>
+              </span>
+              <span class="account-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="account-nav-btn" data-tab="payment">
+              <span class="account-nav-left">
+                <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+                <span>Payment details</span>
+              </span>
+              <span class="account-chevron" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="account-nav-btn" id="signOutBtn">
+              <span class="account-nav-left">
+                <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Sign out</span>
+              </span>
+              <span class="account-chevron" aria-hidden="true">›</span>
+            </button>
+          </nav>
+        </aside>
+
+        <!-- Right Content Panel -->
+        <section class="account-panel" aria-live="polite">
+          <!-- Tab 1: Orders -->
+          <div id="tab-orders">
+            <h2 class="panel-title">Orders</h2>
+            <div class="p-status" id="ordersStatus">Loading your orders...</div>
+            <div class="orders-stack" id="ordersStack"></div>
+          </div>
+
+          <!-- Tab 2: Personal data -->
+          <div id="tab-personal" class="is-hidden">
+            <h2 class="panel-title">Personal data</h2>
+            <form id="profileForm" class="p-form-grid">
+              <div class="p-field">
+                <label for="profName">Full Name</label>
+                <input type="text" id="profName" placeholder="Your full name" required minlength="2" />
+              </div>
+              <div class="p-field">
+                <label for="profEmail">Email ID</label>
+                <input type="email" id="profEmail" readonly />
+              </div>
+              <div class="p-field">
+                <label for="profPhone">Phone Number</label>
+                <input type="tel" id="profPhone" placeholder="+91 98765 43210" />
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="p-btn" id="saveProfileBtn">Save Personal Data</button>
+                <button type="button" class="p-btn p-btn-outline" id="saveProfileAndPayBtn">Save &amp; Go to Payment →</button>
+              </div>
+              <div class="p-status" id="profileStatus" role="status"></div>
+            </form>
+          </div>
+
+          <!-- Tab 3: Change password -->
+          <div id="tab-password" class="is-hidden">
+            <h2 class="panel-title">Change password</h2>
+            <form id="passwordForm" class="p-form-grid">
+              <div class="p-field">
+                <label for="newPw">New Password</label>
+                <input type="password" id="newPw" minlength="8" placeholder="Minimum 8 characters" required />
+              </div>
+              <div class="p-field">
+                <label for="confirmPw">Confirm New Password</label>
+                <input type="password" id="confirmPw" minlength="8" placeholder="Re-enter new password" required />
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="p-btn" id="updatePwBtn">Update Password</button>
+                <button type="button" class="p-btn p-btn-outline" id="sendResetEmailBtn">Send Reset Email</button>
+              </div>
+              <div class="p-status" id="pwStatus" role="status"></div>
+            </form>
+          </div>
+
+          <!-- Tab 4: Addresses -->
+          <div id="tab-addresses" class="is-hidden">
+            <h2 class="panel-title">Addresses</h2>
+            <form id="addressForm" class="p-form-grid" style="margin-bottom:24px;">
+              <div class="p-field">
+                <label for="defaultAddr">Default Delivery Address</label>
+                <textarea id="defaultAddr" rows="3" placeholder="Door No., Street name, Area, City"></textarea>
+              </div>
+              <div class="p-field">
+                <label for="defaultPin">Pincode</label>
+                <input type="text" id="defaultPin" maxlength="6" inputmode="numeric" placeholder="6-digit Pincode" />
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="p-btn" id="saveAddrBtn">Save Default Address</button>
+                <button type="button" class="p-btn p-btn-outline" id="saveAddrAndPayBtn">Save &amp; Go to Payment →</button>
+              </div>
+              <div class="p-status" id="addrStatus" role="status"></div>
+            </form>
+
+            <h3 style="font-size:1rem;color:var(--forest);margin:0 0 10px;">Recent Order Delivery Addresses</h3>
+            <div id="recentAddressesList"></div>
+          </div>
+
+          <!-- Tab 5: Payment details -->
+          <div id="tab-payment" class="is-hidden">
+            <h2 class="panel-title">Payment details</h2>
+            <form id="paymentPrefForm" class="p-form-grid" style="margin-bottom:24px;">
+              <div class="p-field">
+                <label for="prefPayMethod">Preferred Payment Method</label>
+                <select id="prefPayMethod" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #dcd8ce;background:#faf9f6;font-family:inherit;font-size:0.92rem;color:var(--forest);">
+                  <option value="cod">Cash on Delivery (COD)</option>
+                  <option value="online">UPI / Credit / Debit Card</option>
+                </select>
+              </div>
+              <div class="p-field">
+                <label for="prefUpi">Preferred UPI ID (Optional)</label>
+                <input type="text" id="prefUpi" placeholder="yourname@upi" />
+              </div>
+              <p style="margin:0;font-size:0.78rem;color:var(--earth);">
+                For your security, card numbers and CVVs are never stored on our servers or in your browser.
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="p-btn" id="savePayPrefBtn">Save Payment Preference</button>
+                <button type="button" class="p-btn p-btn-outline" id="savePayAndCheckoutBtn">Save &amp; Go to Payment →</button>
+              </div>
+              <div class="p-status" id="payPrefStatus" role="status"></div>
+            </form>
+
+            <h3 style="font-size:1rem;color:var(--forest);margin:0 0 10px;">Saved Payment History</h3>
+            <div id="paymentHistoryList"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 0;">
+      <p>© 2026 HEE SUN. All rights reserved. <a href="products.html" style="text-decoration:underline;">Browse All Products</a></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config/supabase.js";
+
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("is-open");
+        mobileBtn.classList.toggle("is-open", isOpen);
+        mobileBtn.setAttribute("aria-expanded", String(isOpen));
+        mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+      });
+    }
+
+    const authGate = document.getElementById("authGate");
+    const accountLayout = document.getElementById("accountLayout");
+    const welcomeLabel = document.getElementById("welcomeLabel");
+    const ordersStatus = document.getElementById("ordersStatus");
+    const ordersStack = document.getElementById("ordersStack");
+    const recentAddressesList = document.getElementById("recentAddressesList");
+
+    const profName = document.getElementById("profName");
+    const profEmail = document.getElementById("profEmail");
+    const profPhone = document.getElementById("profPhone");
+    const profileStatus = document.getElementById("profileStatus");
+    const pwStatus = document.getElementById("pwStatus");
+    const defaultAddr = document.getElementById("defaultAddr");
+    const defaultPin = document.getElementById("defaultPin");
+    const addrStatus = document.getElementById("addrStatus");
+    const prefPayMethod = document.getElementById("prefPayMethod");
+    const prefUpi = document.getElementById("prefUpi");
+    const payPrefStatus = document.getElementById("payPrefStatus");
+    const paymentHistoryList = document.getElementById("paymentHistoryList");
+
+    function setMsg(el, msg, isError = false) {
+      el.textContent = msg;
+      el.classList.toggle("is-error", isError);
+    }
+
+    function guessProductImage(name) {
+      const lower = String(name || "").toLowerCase();
+      if (lower.includes("shampoo")) return "assets/shampoo.png";
+      if (lower.includes("powder") || lower.includes("shikakai")) return "assets/shikakai-powder.png";
+      if (lower.includes("oil")) return "assets/hair-oil.png";
+      return "assets/logo.png";
+    }
+
+    function statusClass(status) {
+      if (status === "delivered") return "is-delivered";
+      if (status === "confirmed" || status === "shipped") return "is-transit";
+      if (status === "cancelled") return "is-cancelled";
+      return "is-placed";
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".account-nav-btn[data-tab]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.tab === tabName);
+      });
+      ["orders", "personal", "password", "addresses", "payment"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("is-hidden", t !== tabName);
+      });
+    }
+
+    document.querySelectorAll(".account-nav-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    const hasConfig =
+      SUPABASE_URL &&
+      SUPABASE_PUBLISHABLE_KEY &&
+      !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+      !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE");
+
+    if (!hasConfig) {
+      authGate.classList.remove("is-hidden");
+    } else {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      let currentUser = null;
+
+      function renderOrders(orders) {
+        ordersStack.textContent = "";
+        recentAddressesList.textContent = "";
+        paymentHistoryList.textContent = "";
+
+        if (!orders || orders.length === 0) {
+          setMsg(ordersStatus, "You have not placed any orders yet.");
+          const link = document.createElement("a");
+          link.href = "products.html";
+          link.className = "p-btn";
+          link.style.display = "inline-block";
+          link.style.textDecoration = "none";
+          link.style.marginTop = "12px";
+          link.textContent = "Browse Products";
+          ordersStack.appendChild(link);
+
+          const noAddr = document.createElement("p");
+          noAddr.style.color = "var(--earth)";
+          noAddr.textContent = "No order delivery addresses recorded yet.";
+          recentAddressesList.appendChild(noAddr);
+
+          const noPay = document.createElement("p");
+          noPay.style.color = "var(--earth)";
+          noPay.textContent = "No payment transactions recorded yet.";
+          paymentHistoryList.appendChild(noPay);
+          return;
+        }
+
+        setMsg(ordersStatus, "");
+        const seenAddr = new Set();
+        const steps = ["placed", "confirmed", "shipped", "delivered"];
+
+        for (const o of orders) {
+          const payCard = document.createElement("div");
+          payCard.className = "address-card";
+          const payDate = new Date(o.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+          payCard.textContent = `${o.order_number} · ${payDate} · ${String(o.payment_method).toUpperCase()} (${o.payment_status}) · ₹${Number(o.total_amount).toFixed(2)}`;
+          paymentHistoryList.appendChild(payCard);
+
+          const addrKey = `${o.delivery_address}|${o.pincode}`;
+          if (!seenAddr.has(addrKey)) {
+            seenAddr.add(addrKey);
+            const addrCard = document.createElement("div");
+            addrCard.className = "address-card";
+            addrCard.textContent = `${o.delivery_address} — PIN: ${o.pincode}`;
+            recentAddressesList.appendChild(addrCard);
+          }
+
+          const card = document.createElement("article");
+          card.className = "order-card";
+
+          const top = document.createElement("div");
+          top.className = "order-card-top";
+
+          const thumbs = document.createElement("div");
+          thumbs.className = "order-thumbs";
+          const items = o.order_items || [];
+          items.slice(0, 3).forEach((item) => {
+            const box = document.createElement("div");
+            box.className = "order-thumb-box";
+            const img = document.createElement("img");
+            img.src = guessProductImage(item.product_name);
+            img.alt = item.product_name;
+            box.appendChild(img);
+            thumbs.appendChild(box);
+          });
+
+          const actionCol = document.createElement("div");
+          actionCol.className = "order-action-col";
+          const viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.className = "view-order-btn";
+          viewBtn.textContent = o.order_status === "shipped" ? "TRACK ORDER" : "VIEW ORDER";
+          actionCol.appendChild(viewBtn);
+
+          top.append(thumbs, actionCol);
+
+          const metaGrid = document.createElement("div");
+          metaGrid.className = "order-meta-grid";
+
+          const formattedDate = new Date(o.created_at).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+
+          const cols = [
+            { label: "Order number", value: o.order_number, cls: "" },
+            { label: "Order date", value: formattedDate, cls: "" },
+            { label: "Total", value: `₹${Number(o.total_amount).toFixed(2)}`, cls: "" },
+            { label: "Status", value: o.order_status, cls: `status-text ${statusClass(o.order_status)}` }
+          ];
+
+          for (const col of cols) {
+            const cell = document.createElement("div");
+            const l = document.createElement("div");
+            l.className = "meta-label";
+            l.textContent = col.label;
+            const v = document.createElement("div");
+            v.className = `meta-val ${col.cls}`.trim();
+            v.textContent = col.value;
+            cell.append(l, v);
+            metaGrid.appendChild(cell);
+          }
+
+          const drawer = document.createElement("div");
+          drawer.className = "order-details-drawer is-hidden";
+
+          if (o.order_status !== "cancelled") {
+            const prog = document.createElement("div");
+            prog.className = "order-progress";
+            const activeIdx = Math.max(0, steps.indexOf(o.order_status));
+            steps.forEach((st, idx) => {
+              const s = document.createElement("div");
+              s.className = `prog-step ${idx <= activeIdx ? "is-done" : ""}`;
+              s.textContent = st;
+              prog.appendChild(s);
+            });
+            drawer.appendChild(prog);
+          }
+
+          const ul = document.createElement("ul");
+          ul.className = "drawer-items-list";
+          for (const item of items) {
+            const li = document.createElement("li");
+            const left = document.createElement("span");
+            left.textContent = `${item.product_name} (${item.product_variant}) × ${item.quantity}`;
+            const right = document.createElement("strong");
+            right.textContent = `₹${Number(item.line_total).toFixed(2)}`;
+            li.append(left, right);
+            ul.appendChild(li);
+          }
+          drawer.appendChild(ul);
+
+          const addrNote = document.createElement("div");
+          addrNote.className = "drawer-addr";
+          addrNote.textContent = `Delivery: ${o.delivery_address} (${o.pincode}) · Payment: ${String(o.payment_method).toUpperCase()}`;
+          drawer.appendChild(addrNote);
+
+          viewBtn.addEventListener("click", () => {
+            const hidden = drawer.classList.toggle("is-hidden");
+            viewBtn.textContent = hidden
+              ? (o.order_status === "shipped" ? "TRACK ORDER" : "VIEW ORDER")
+              : "HIDE DETAILS";
+          });
+
+          card.append(top, metaGrid, drawer);
+          ordersStack.appendChild(card);
+        }
+      }
+
+      async function loadOrders() {
+        const { data, error } = await supabase
+          .from("orders")
+          .select("id, order_number, delivery_address, pincode, payment_method, payment_status, order_status, total_amount, created_at, order_items(product_name, product_variant, quantity, line_total)")
+          .eq("user_id", currentUser.id)
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          setMsg(ordersStatus, "Could not load orders right now.", true);
+          return;
+        }
+        renderOrders(data || []);
+      }
+
+      (async function init() {
+        const { data } = await supabase.auth.getSession();
+        const user = data?.session?.user;
+
+        if (!user || user.is_anonymous) {
+          authGate.classList.remove("is-hidden");
+          return;
+        }
+
+        currentUser = user;
+        accountLayout.classList.remove("is-hidden");
+
+        const displayName =
+          user.user_metadata?.full_name ||
+          user.user_metadata?.name ||
+          (user.email ? user.email.split("@")[0] : "Guest");
+
+        welcomeLabel.textContent = `Welcome, ${displayName}`;
+        profName.value = user.user_metadata?.full_name || user.user_metadata?.name || "";
+        profEmail.value = user.email || "";
+        profPhone.value = user.user_metadata?.phone || "";
+        defaultAddr.value = user.user_metadata?.default_address || "";
+        defaultPin.value = user.user_metadata?.default_pincode || "";
+        prefPayMethod.value = user.user_metadata?.preferred_payment_method || "cod";
+        prefUpi.value = user.user_metadata?.preferred_upi_id || "";
+
+        await loadOrders();
+
+        supabase
+          .channel(`user-orders-${user.id}`)
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "orders", filter: `user_id=eq.${user.id}` },
+            () => {
+              loadOrders();
+            }
+          )
+          .subscribe();
+      })();
+
+      async function savePersonalData(redirectToCheckout = false) {
+        const name = profName.value.trim();
+        const phone = profPhone.value.trim();
+        if (name.length < 2) {
+          setMsg(profileStatus, "Please enter a valid name.", true);
+          return;
+        }
+        const btn = document.getElementById("saveProfileBtn");
+        btn.disabled = true;
+        const { error } = await supabase.auth.updateUser({
+          data: { full_name: name, phone }
+        });
+        btn.disabled = false;
+        if (error) {
+          setMsg(profileStatus, error.message, true);
+        } else {
+          welcomeLabel.textContent = `Welcome, ${name}`;
+          setMsg(profileStatus, "Personal data saved.");
+          if (redirectToCheckout) window.location.href = "checkout.html";
+        }
+      }
+
+      document.getElementById("profileForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        savePersonalData(false);
+      });
+
+      document.getElementById("saveProfileAndPayBtn").addEventListener("click", () => {
+        savePersonalData(true);
+      });
+
+      document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = document.getElementById("newPw").value;
+        const cpw = document.getElementById("confirmPw").value;
+        if (pw.length < 8) {
+          setMsg(pwStatus, "Password must be at least 8 characters.", true);
+          return;
+        }
+        if (pw !== cpw) {
+          setMsg(pwStatus, "Passwords do not match.", true);
+          return;
+        }
+        const btn = document.getElementById("updatePwBtn");
+        btn.disabled = true;
+        const { error } = await supabase.auth.updateUser({ password: pw });
+        btn.disabled = false;
+        if (error) {
+          setMsg(pwStatus, error.message, true);
+        } else {
+          setMsg(pwStatus, "Password updated successfully.");
+          document.getElementById("passwordForm").reset();
+        }
+      });
+
+      document.getElementById("sendResetEmailBtn").addEventListener("click", async () => {
+        if (!currentUser?.email) return;
+        const { error } = await supabase.auth.resetPasswordForEmail(currentUser.email, {
+          redirectTo: `${window.location.origin}/profile.html`
+        });
+        if (error) {
+          setMsg(pwStatus, error.message, true);
+        } else {
+          setMsg(pwStatus, `Password reset link sent to ${currentUser.email}.`);
+        }
+      });
+
+      async function saveAddressData(redirectToCheckout = false) {
+        const addr = defaultAddr.value.trim();
+        const pin = defaultPin.value.trim();
+        if (pin && !/^[0-9]{6}$/.test(pin)) {
+          setMsg(addrStatus, "Pincode must be 6 digits.", true);
+          return;
+        }
+        const btn = document.getElementById("saveAddrBtn");
+        btn.disabled = true;
+        const { error } = await supabase.auth.updateUser({
+          data: { default_address: addr, default_pincode: pin }
+        });
+        btn.disabled = false;
+        if (error) {
+          setMsg(addrStatus, error.message, true);
+        } else {
+          setMsg(addrStatus, "Default address saved.");
+          if (redirectToCheckout) window.location.href = "checkout.html";
+        }
+      }
+
+      document.getElementById("addressForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveAddressData(false);
+      });
+
+      document.getElementById("saveAddrAndPayBtn").addEventListener("click", () => {
+        saveAddressData(true);
+      });
+
+      async function savePaymentPref(redirectToCheckout = false) {
+        const btn = document.getElementById("savePayPrefBtn");
+        btn.disabled = true;
+        const { error } = await supabase.auth.updateUser({
+          data: {
+            preferred_payment_method: prefPayMethod.value,
+            preferred_upi_id: prefUpi.value.trim()
+          }
+        });
+        btn.disabled = false;
+        if (error) {
+          setMsg(payPrefStatus, error.message, true);
+        } else {
+          setMsg(payPrefStatus, "Payment preference saved.");
+          if (redirectToCheckout) window.location.href = "checkout.html";
+        }
+      }
+
+      document.getElementById("paymentPrefForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        savePaymentPref(false);
+      });
+
+      document.getElementById("savePayAndCheckoutBtn").addEventListener("click", () => {
+        savePaymentPref(true);
+      });
+
+      document.getElementById("signOutBtn").addEventListener("click", async () => {
+        await supabase.auth.signOut();
+        window.location.href = "auth.html";
+      });
+    }
+  </script>
+</body>
+</html>

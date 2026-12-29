@@ -198,22 +198,41 @@
   <header class="site-header is-scrolled" id="siteHeader">
     <div class="header-inner">
       <a href="index.html" class="brand-link" aria-label="HEE SUN Home">
-        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="42" height="42" />
+        <img src="assets/logo.png" alt="HEE SUN logo" class="brand-logo-img" width="44" height="44" />
         <span class="brand-wordmark">HEE SUN</span>
       </a>
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">Home</a>
-        <a href="product.html?item=oil" class="nav-link">Hair Oil</a>
-        <a href="product.html?item=powder" class="nav-link">Shikakai Powder</a>
-        <a href="product.html?item=shampoo" class="nav-link">Shikakai Shampoo</a>
-        <a href="ingredients.html" class="nav-link is-active">All Ingredients</a>
+        <a href="products.html" class="nav-link">Our Products</a>
+        <a href="ingredients.html" class="nav-link is-active">Ingredients</a>
         <a href="story.html" class="nav-link">Our Story</a>
+        <a href="index.html#ritual" class="nav-link">How to Use</a>
+        <a href="builder.html" class="nav-link">Formula Builder</a>
+        <a href="index.html#contact" class="nav-link">Contact</a>
       </nav>
       <div class="header-actions">
+        <a href="auth.html" class="nav-link" style="margin-right: 6px;">Sign In</a>
         <a href="index.html#contact" class="nav-cta">CONTACT US</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
+
+  <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+    <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+      <a href="index.html" class="mobile-nav-link">Home</a>
+      <a href="products.html" class="mobile-nav-link">Our Products</a>
+      <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
+      <a href="story.html" class="mobile-nav-link">Our Story</a>
+      <a href="index.html#ritual" class="mobile-nav-link">How to Use</a>
+      <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
+      <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+      <a href="auth.html" class="mobile-nav-link">Sign In</a>
+      <a href="index.html#contact" class="mobile-nav-cta">CONTACT US</a>
+    </nav>
+  </div>
 
   <main>
     <!-- 1. Selected Product Video Stage -->
@@ -278,8 +297,37 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-bottom" style="padding-top: 0;">
-      <p>© 2026 HEE SUN. Display-only brand presentation. <a href="index.html" style="text-decoration:underline;">Return to Home</a></p>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img src="assets/logo.png" alt="HEE SUN logo" width="48" height="48" loading="lazy" />
+          <span>HEE SUN</span>
+        </div>
+        <p>Traditional Indian herbal hair care crafted with authentic botanicals. Ancient wisdom. Modern rituals.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <a href="product.html?item=oil">Herbal Hair Oil</a>
+        <a href="product.html?item=powder">Herbal Shikakai Powder</a>
+        <a href="product.html?item=shampoo">Herbal Shikakai Shampoo</a>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="ingredients.html">Botanical Ingredients</a>
+        <a href="story.html">Our Herbal Philosophy</a>
+        <a href="index.html#ritual">Hair-Care Ritual</a>
+        <a href="index.html#contact">Contact &amp; Enquiry</a>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <a href="tel:+919444729298">+91 94447 29298</a>
+        <a href="mailto:heesun.info@gmail.com">heesun.info@gmail.com</a>
+        <a href="https://wa.me/919444729298" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <span style="display:block;margin-top:6px;font-size:0.86rem;opacity:0.85;">Plot No 4, 1st Street, KGK Nagar, Keelkattalai, Chennai - 600117</span>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 HEE SUN. All rights reserved. Display-only brand presentation.</p>
     </div>
   </footer>
 
@@ -291,6 +339,25 @@
   </dialog>
 
   <script>
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("is-open");
+        mobileBtn.classList.toggle("is-open", isOpen);
+        mobileBtn.setAttribute("aria-expanded", String(isOpen));
+        mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+      });
+      mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("is-open");
+          mobileBtn.classList.remove("is-open");
+          mobileBtn.setAttribute("aria-expanded", "false");
+          mobileDrawer.setAttribute("aria-hidden", "true");
+        });
+      });
+    }
+
     const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const MEDIA_MANIFEST = {
@@ -465,5 +532,6 @@
     const urlFilter = new URLSearchParams(window.location.search).get("filter");
     selectExperience(MEDIA_MANIFEST[urlFilter] ? urlFilter : "oil");
   </script>
+  <script type="module" src="utils/navAuth.js"></script>
 </body>
 </html>

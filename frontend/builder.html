@@ -197,7 +197,7 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">Home</a>
-        <a href="index.html#products" class="nav-link">Our Products</a>
+        <a href="products.html" class="nav-link">Our Products</a>
         <a href="ingredients.html" class="nav-link">Ingredients</a>
         <a href="story.html" class="nav-link">Our Story</a>
         <a href="index.html#ritual" class="nav-link">How to Use</a>
@@ -206,6 +206,7 @@
       </nav>
 
       <div class="header-actions">
+        <a href="auth.html" class="nav-link" style="margin-right: 6px;">Sign In</a>
         <a href="index.html#contact" class="nav-cta">CONTACT US</a>
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
           <span></span><span></span><span></span>
@@ -217,12 +218,13 @@
   <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
     <nav class="mobile-nav-links" aria-label="Mobile Navigation">
       <a href="index.html" class="mobile-nav-link">Home</a>
-      <a href="index.html#products" class="mobile-nav-link">Our Products</a>
+      <a href="products.html" class="mobile-nav-link">Our Products</a>
       <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
       <a href="story.html" class="mobile-nav-link">Our Story</a>
       <a href="index.html#ritual" class="mobile-nav-link">How to Use</a>
       <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
       <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+      <a href="auth.html" class="mobile-nav-link">Sign In</a>
       <a href="index.html#contact" class="mobile-nav-cta">CONTACT US</a>
     </nav>
   </div>
@@ -480,5 +482,6 @@
     const urlMode = new URLSearchParams(window.location.search).get("mode");
     selectProduct(BUILDER_DATA[urlMode] ? urlMode : "oil");
   </script>
+  <script type="module" src="utils/navAuth.js"></script>
 </body>
 </html>

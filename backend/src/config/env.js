@@ -14,7 +14,7 @@ function loadDotEnvIfPresent() {
     const eq = trimmed.indexOf("=");
     if (eq <= 0) continue;
     const key = trimmed.slice(0, eq).trim();
-    const val = trimmed.slice(eq + 1).trim();
+    const val = trimmed.slice(eq + 1).trim().replace(/^(['"])(.*)\1$/, "$2");
     if (!(key in process.env)) process.env[key] = val;
   }
 }
@@ -27,6 +27,8 @@ export function getEnvConfig() {
     port: Number(process.env.PORT) || 8080,
     allowedOrigins: (process.env.ALLOWED_ORIGIN || "http://127.0.0.1:8080,http://localhost:8080").split(",").map((s) => s.trim()).filter(Boolean),
     apiTimeoutMs: Number(process.env.API_TIMEOUT_MS) || 8000,
-    hasDatabaseUrl: Boolean(process.env.DATABASE_URL)
+    hasDatabaseUrl: Boolean(process.env.DATABASE_URL),
+    supabaseUrl: process.env.SUPABASE_URL || "",
+    supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || ""
   };
 }

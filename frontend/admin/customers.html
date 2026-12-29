@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Admin Customers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/styles/admin.css" />
+</head>
+<body>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading Customers &amp; Enquiries...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { createAdminSupabase, checkAdminSession, renderAdminLogin, renderAdminShell, renderAdminLoading, esc, formatINR } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+    let state = { session: null, customers: [], enquiries: [], selectedUserId: null };
+
+    async function fetchAll() {
+      const [profRes, orderRes, cartRes, enqRes] = await Promise.all([
+        supabase.from("profiles").select("id, name, email, role, created_at"),
+        supabase.from("orders").select("id, user_id, order_number, full_name, email, phone, order_status, total_amount, created_at").order("created_at", { ascending: false }),
+        supabase.from("cart_items").select("user_id, quantity, products(name, variant, price)"),
+        supabase.from("enquiries").select("*").order("created_at", { ascending: false }).limit(50)
+      ]);
+      state.enquiries = enqRes.data || [];
+
+      const map = new Map();
+      for (const p of profRes.data || []) {
+        map.set(p.id, {
+          userId: p.id,
+          name: p.name || p.email?.split("@")[0] || "Customer",
+          email: p.email || "—",
+          orders: [],
+          cart: [],
+          totalSpent: 0,
+          lastOrderAt: null,
+          isGuest: false
+        });
+      }
+
+      for (const o of orderRes.data || []) {
+        const entry = map.get(o.user_id) || {
+          userId: o.user_id,
+          name: o.full_name || "Guest Customer",
+          email: o.email || "Guest / Anonymous",
+          orders: [],
+          cart: [],
+          totalSpent: 0,
+          lastOrderAt: null,
+          isGuest: !o.email
+        };
+        if (o.full_name && entry.name === "Customer") entry.name = o.full_name;
+        if (o.email && entry.email === "—") entry.email = o.email;
+        entry.orders.push(o);
+        if (o.order_status !== "cancelled") entry.totalSpent += Number(o.total_amount || 0);
+        if (!entry.lastOrderAt || o.created_at > entry.lastOrderAt) entry.lastOrderAt = o.created_at;
+        map.set(o.user_id, entry);
+      }
+
+      for (const c of cartRes.data || []) {
+        const entry = map.get(c.user_id) || {
+          userId: c.user_id,
+          name: "Guest Session",
+          email: "Anonymous Cart",
+          orders: [],
+          cart: [],
+          totalSpent: 0,
+          lastOrderAt: null,
+          isGuest: true
+        };
+        entry.cart.push(c);
+        map.set(c.user_id, entry);
+      }
+
+      state.customers = Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent);
+    }
+
+    function render() {
+      const ninetyDaysAgo = Date.now() - 90 * 86400000;
+      const selected = state.customers.find((c) => c.userId === state.selectedUserId) || null;
+
+      const html = `
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="admin-card"><div class="kpi-label">Total Customers / Sessions</div><div class="kpi-value">${state.customers.length}</div></div>
+          <div class="admin-card"><div class="kpi-label">With Active / Abandoned Cart</div><div class="kpi-value">${state.customers.filter((c) => c.cart.length > 0).length}</div></div>
+          <div class="admin-card"><div class="kpi-label">Repeat Buyers (2+ Orders)</div><div class="kpi-value">${state.customers.filter((c) => c.orders.length >= 2).length}</div></div>
+        </div>
+
+        <div class="admin-card" style="margin-bottom:20px;">
+          <h2 class="admin-heading" style="font-size:1.5rem;margin-bottom:12px;">Customers &amp; Lifetime Value (LTV)</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Orders</th><th>LTV</th><th>Last Order</th><th>Churn Risk</th><th>Cart Items</th><th>Inspect</th></tr></thead>
+              <tbody>
+                ${state.customers.map((c) => {
+                  const churnRisk = c.lastOrderAt && new Date(c.lastOrderAt).getTime() < ninetyDaysAgo ? "High (90d+)" : "Low";
+                  return `
+                    <tr>
+                      <td><strong>${esc(c.name)}</strong> ${c.isGuest ? `<span class="status-badge" style="background:#f3f4f6;color:#4b5563;">Guest</span>` : ""}</td>
+                      <td>${esc(c.email)}</td>
+                      <td>${c.orders.length}</td>
+                      <td><strong>${formatINR(c.totalSpent)}</strong></td>
+                      <td style="font-size:.8rem;">${c.lastOrderAt ? new Date(c.lastOrderAt).toLocaleDateString() : "Never"}</td>
+                      <td>${churnRisk}</td>
+                      <td>${c.cart.reduce((s, i) => s + Number(i.quantity || 0), 0)}</td>
+                      <td><button type="button" class="admin-btn admin-btn-outline js-view-cust" data-id="${esc(c.userId)}" style="padding:5px 12px;font-size:.76rem;">Details</button></td>
+                    </tr>
+                  `;
+                }).join("") || `<tr><td colspan="8">No customers recorded yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        ${selected ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+            <div class="admin-card">
+              <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:10px;">Order History (${esc(selected.name)})</h3>
+              <ul style="margin:0;padding-left:18px;">
+                ${selected.orders.map((o) => `<li><strong>${esc(o.order_number)}</strong> — ${formatINR(o.total_amount)} (${esc(o.order_status)}) on ${new Date(o.created_at).toLocaleDateString()}</li>`).join("") || `<li>No orders placed.</li>`}
+              </ul>
+            </div>
+            <div class="admin-card">
+              <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:10px;">Abandoned / Active Cart Insight</h3>
+              <ul style="margin:0;padding-left:18px;">
+                ${selected.cart.map((c) => `<li>${esc(c.products?.name || "Product")} (${esc(c.products?.variant || "")}) × ${Number(c.quantity)}</li>`).join("") || `<li>Cart is empty.</li>`}
+              </ul>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="admin-card" style="margin-top:20px;">
+          <h2 class="admin-heading" style="font-size:1.5rem;margin-bottom:12px;">Customer Enquiries (${state.enquiries.length})</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Date</th><th>Name</th><th>Phone / Email</th><th>Message</th><th>Status</th></tr></thead>
+              <tbody>
+                ${state.enquiries.map((q) => `
+                  <tr data-qid="${esc(q.id)}">
+                    <td style="font-size:.8rem;">${new Date(q.created_at).toLocaleString()}</td>
+                    <td><strong>${esc(q.name)}</strong></td>
+                    <td>${esc(q.phone)}<br /><span style="font-size:.78rem;color:var(--admin-earth);">${esc(q.email)}</span></td>
+                    <td style="max-width:280px;font-size:.84rem;">${esc(q.message)}</td>
+                    <td>
+                      <select class="js-enq-status" style="padding:5px;border:1px solid #d5cbb8;border-radius:8px;">
+                        ${["new", "contacted", "resolved"].map((s) => `<option value="${s}" ${q.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                      </select>
+                    </td>
+                  </tr>
+                `).join("") || `<tr><td colspan="5">No enquiries submitted yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      renderAdminShell(root, "customers", "Customers & Enquiries", html, supabase, state.session.user.email, async () => { await fetchAll(); render(); });
+
+      document.querySelectorAll(".js-view-cust").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.selectedUserId = b.dataset.id;
+          render();
+        });
+      });
+
+      document.querySelectorAll(".js-enq-status").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          const qid = sel.closest("tr").dataset.qid;
+          await supabase.from("enquiries").update({ status: sel.value }).eq("id", qid);
+          await fetchAll();
+          render();
+        });
+      });
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "customers", "Customers & Enquiries");
+      const session = await checkAdminSession(supabase);
+      if (!session) { renderAdminLogin(root, supabase, async (s) => { state.session = s; await fetchAll(); render(); }); return; }
+      state.session = session;
+      await fetchAll();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — HEE SUN</title>
+  <meta name="description" content="Complete your HEE SUN herbal hair-care order." />
+  <meta name="theme-color" content="#254D32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <style>
+    body {
+      background: #f9faf6;
+      color: var(--forest);
+    }
+
+    .checkout-topbar {
+      padding: 22px 0 8px;
+      border-bottom: 1px solid rgba(37, 77, 50, 0.08);
+      background: #ffffff;
+    }
+
+    .checkout-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .back-cart-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--forest);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .back-cart-link:hover {
+      text-decoration: underline;
+    }
+
+    .checkout-brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--forest);
+      text-decoration: none;
+    }
+
+    .checkout-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 28px 16px 24px;
+      flex-wrap: wrap;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .step-item.is-active,
+    .step-item.is-done {
+      color: var(--forest);
+    }
+
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: #4b5563;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .step-item.is-active .step-circle {
+      background: #1f5633;
+      color: #ffffff;
+    }
+
+    .step-item.is-done .step-circle {
+      background: #d8eadc;
+      color: #1f5633;
+    }
+
+    .step-line {
+      width: 72px;
+      height: 2px;
+      background: #d6e4d9;
+    }
+
+    .checkout-main {
+      padding: 8px 0 80px;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .checkout-card,
+    .review-card,
+    .confirm-card {
+      background: #ffffff;
+      border: 1px solid rgba(37, 77, 50, 0.12);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(20, 40, 26, 0.05);
+    }
+
+    .checkout-card h1 {
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      color: #144326;
+      margin: 0 0 6px;
+    }
+
+    .checkout-subtitle {
+      font-size: 0.92rem;
+      color: #5b6b5e;
+      margin: 0 0 26px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 20px;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-block.is-full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #144326;
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f5f7f3;
+      border: 1.5px solid #dde4da;
+      border-radius: 16px;
+      padding: 0 14px;
+      transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .input-shell.is-textarea {
+      align-items: flex-start;
+      padding: 12px 14px;
+    }
+
+    .input-shell:focus-within {
+      background: #ffffff;
+      border-color: #1f5633;
+      box-shadow: 0 0 0 3px rgba(31, 86, 51, 0.12);
+    }
+
+    .input-shell.has-error {
+      border-color: #d93025;
+      background: #fffafa;
+    }
+
+    .input-icon {
+      width: 18px;
+      height: 18px;
+      color: #6b7b6e;
+      flex-shrink: 0;
+    }
+
+    .input-shell input,
+    .input-shell textarea {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: #183222;
+      padding: 12px 0;
+      outline: none;
+      resize: vertical;
+    }
+
+    .input-shell textarea {
+      padding: 0;
+      min-height: 74px;
+    }
+
+    .field-error-text {
+      font-size: 0.78rem;
+      color: #d93025;
+      min-height: 18px;
+    }
+
+    .payment-divider {
+      border: 0;
+      border-top: 1px solid #e6ebe4;
+      margin: 22px 0 18px;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+      margin-bottom: 24px;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1.5px solid #dde4da;
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .payment-option:hover {
+      border-color: #7ea087;
+    }
+
+    .payment-option.is-selected {
+      border-color: #1f5633;
+      background: #f5faf6;
+    }
+
+    .payment-option input[type="radio"] {
+      margin-top: 3px;
+      accent-color: #1f5633;
+      width: 16px;
+      height: 16px;
+    }
+
+    .payment-option-title {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #144326;
+      margin-bottom: 2px;
+    }
+
+    .payment-option-desc {
+      display: block;
+      font-size: 0.78rem;
+      color: #5b6b5e;
+    }
+
+    .place-order-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 22px;
+      border: 0;
+      border-radius: 16px;
+      background: #1a532d;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 220ms ease, transform 200ms ease, opacity 200ms ease;
+    }
+
+    .place-order-btn:hover:not(:disabled),
+    .place-order-btn:focus-visible:not(:disabled) {
+      background: #256b3d;
+      transform: translateY(-1px);
+    }
+
+    .place-order-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .checkout-form-status {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #5b6b5e;
+      min-height: 20px;
+    }
+
+    .checkout-form-status.is-error {
+      color: #d93025;
+      font-weight: 500;
+    }
+
+    .review-card {
+      position: sticky;
+      top: 24px;
+      padding: 26px;
+    }
+
+    .review-card h2 {
+      font-size: 1.3rem;
+      color: #144326;
+      margin: 0 0 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e6ebe4;
+    }
+
+    .review-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e6ebe4;
+    }
+
+    .review-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .review-item-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #144326;
+    }
+
+    .review-item-qty {
+      font-size: 0.8rem;
+      color: #6b7b6e;
+    }
+
+    .review-item-price {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #144326;
+      white-space: nowrap;
+    }
+
+    .review-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #4a5a4e;
+      padding: 6px 0;
+    }
+
+    .review-free {
+      color: #1a532d;
+      font-weight: 700;
+    }
+
+    .review-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      margin-top: 8px;
+      border-top: 1px solid #e6ebe4;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #144326;
+    }
+
+    .review-trust-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f5f9f4;
+      border: 1px solid #e1ece0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #2f5539;
+    }
+
+    .confirm-card {
+      max-width: 680px;
+      margin: 12px auto 0;
+      text-align: center;
+    }
+
+    .confirm-badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 999px;
+      background: #dff0e2;
+      color: #1a532d;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .confirm-meta {
+      margin: 20px auto;
+      padding: 18px;
+      border-radius: 14px;
+      background: #f7faf6;
+      border: 1px solid #e1ece0;
+      text-align: left;
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+      .review-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .form-grid-2,
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+      .checkout-card,
+      .review-card,
+      .confirm-card {
+        padding: 22px 18px;
+      }
+      .step-line {
+        width: 28px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .checkout-card,
+      .review-card,
+      .confirm-card {
+        padding: 16px 12px;
+      }
+      .step-line {
+        width: 14px;
+      }
+      .step-pill {
+        font-size: 0.72rem;
+        padding: 5px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="checkout-topbar">
+    <div class="container checkout-topbar-inner">
+      <a href="cart.html" class="back-cart-link">← Back to Cart</a>
+      <a href="index.html" class="checkout-brand-mini" aria-label="HEE SUN Home">
+        <img src="assets/logo.png" alt="HEE SUN logo" width="34" height="34" />
+        <span>HEE SUN</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="checkout-main">
+    <div class="container">
+      <!-- 3-Step Checkout Stepper -->
+      <nav class="checkout-stepper" aria-label="Checkout progress">
+        <div class="step-item is-active" id="stepNav1">
+          <span class="step-circle">1</span>
+          <span>Delivery Info</span>
+        </div>
+        <span class="step-line" aria-hidden="true"></span>
+        <div class="step-item" id="stepNav2">
+          <span class="step-circle">2</span>
+          <span>Payment</span>
+        </div>
+        <span class="step-line" aria-hidden="true"></span>
+        <div class="step-item" id="stepNav3">
+          <span class="step-circle">3</span>
+          <span>Confirmation</span>
+        </div>
+      </nav>
+
+      <!-- Step 1 & 2: Shipping + Payment + Order Review -->
+      <section class="checkout-grid" id="checkoutFormSection">
+        <div class="checkout-card">
+          <h1>Shipping &amp; Customer Details</h1>
+          <p class="checkout-subtitle">Please provide your contact and delivery address to complete your order.</p>
+
+          <form id="checkoutForm" novalidate>
+            <div class="form-grid-2">
+              <div class="field-block">
+                <label class="field-label" for="fullName">Full Name *</label>
+                <div class="input-shell" id="shellFullName">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5"></path>
+                  </svg>
+                  <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="Your full name" required />
+                </div>
+                <span class="field-error-text" id="errFullName"></span>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="emailAddress">Email Address *</label>
+                <div class="input-shell" id="shellEmail">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <path d="M3 7l9 6 9-6"></path>
+                  </svg>
+                  <input type="email" id="emailAddress" name="emailAddress" autocomplete="email" placeholder="you@example.com" required />
+                </div>
+                <span class="field-error-text" id="errEmail"></span>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="phoneNumber">Phone Number *</label>
+                <div class="input-shell" id="shellPhone">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7A2 2 0 0 1 22 16.9z"></path>
+                  </svg>
+                  <input type="tel" id="phoneNumber" name="phoneNumber" autocomplete="tel" placeholder="+91 98765 43210" required />
+                </div>
+                <span class="field-error-text" id="errPhone"></span>
+              </div>
+
+              <div class="field-block">
+                <label class="field-label" for="pincode">Pincode *</label>
+                <div class="input-shell" id="shellPincode">
+                  <input type="text" id="pincode" name="pincode" inputmode="numeric" maxlength="6" placeholder="6-digit Pincode" required />
+                </div>
+                <span class="field-error-text" id="errPincode"></span>
+              </div>
+
+              <div class="field-block is-full">
+                <label class="field-label" for="deliveryAddress">Delivery Address *</label>
+                <div class="input-shell is-textarea" id="shellAddress">
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"></path>
+                    <circle cx="12" cy="10" r="2.5"></circle>
+                  </svg>
+                  <textarea id="deliveryAddress" name="deliveryAddress" autocomplete="street-address" placeholder="Door No., Street name, Area, City" required></textarea>
+                </div>
+                <span class="field-error-text" id="errAddress"></span>
+              </div>
+            </div>
+
+            <hr class="payment-divider" />
+
+            <span class="field-label">Select Payment Method:</span>
+            <div class="payment-grid" role="radiogroup" aria-label="Payment Method">
+              <label class="payment-option is-selected" id="optCod">
+                <input type="radio" name="paymentMethod" value="cod" checked />
+                <span>
+                  <span class="payment-option-title">Cash on Delivery (COD)</span>
+                  <span class="payment-option-desc">Pay in cash when order arrives</span>
+                </span>
+              </label>
+
+              <label class="payment-option" id="optOnline">
+                <input type="radio" name="paymentMethod" value="online" />
+                <span>
+                  <span class="payment-option-title">UPI / Credit / Debit Card</span>
+                  <span class="payment-option-desc">Instant online payment gateway</span>
+                </span>
+              </label>
+            </div>
+
+            <button type="submit" class="place-order-btn" id="placeOrderBtn">
+              <span aria-hidden="true">🔒</span>
+              <span id="placeOrderLabel">Place Order • ₹0.00</span>
+            </button>
+
+            <div class="checkout-form-status" id="checkoutStatus" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <aside class="review-card" aria-label="Order Review">
+          <h2 id="reviewHeading">Order Review (0 items)</h2>
+          <div class="review-items" id="reviewItemsList"></div>
+          <div class="review-summary-row">
+            <span>Subtotal</span>
+            <span id="reviewSubtotal">₹0.00</span>
+          </div>
+          <div class="review-summary-row">
+            <span>Delivery Charge</span>
+            <span class="review-free">FREE</span>
+          </div>
+          <div class="review-total-row">
+            <span>Final Total</span>
+            <span id="reviewTotal">₹0.00</span>
+          </div>
+
+          <div class="review-trust-box">
+            <div>✓ 100% Authentic Ayurvedic Formulations</div>
+            <div>🚚 Direct Express Delivery</div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Step 3: Confirmation -->
+      <section class="confirm-card is-hidden" id="confirmationSection" aria-live="polite">
+        <div class="confirm-badge" aria-hidden="true">✓</div>
+        <h1 id="confirmTitle">Order Confirmed</h1>
+        <p class="checkout-subtitle" id="confirmSubtitle">
+          Thank you for your HEE SUN order. Your order has been recorded securely on the server.
+        </p>
+        <div class="confirm-meta" id="confirmMeta"></div>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+          <a href="products.html" class="btn-outline">Browse More Products</a>
+          <a href="index.html" class="cart-pill-link" style="padding:12px 22px; border-radius:999px; background:#1a532d; color:#fff; text-decoration:none; font-weight:600;">Return to Home</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config/supabase.js";
+    import { getEffectivePrice } from "./utils/pricing.js";
+
+    const checkoutFormSection = document.getElementById("checkoutFormSection");
+    const confirmationSection = document.getElementById("confirmationSection");
+    const stepNav1 = document.getElementById("stepNav1");
+    const stepNav2 = document.getElementById("stepNav2");
+    const stepNav3 = document.getElementById("stepNav3");
+
+    const checkoutForm = document.getElementById("checkoutForm");
+    const placeOrderBtn = document.getElementById("placeOrderBtn");
+    const placeOrderLabel = document.getElementById("placeOrderLabel");
+    const checkoutStatus = document.getElementById("checkoutStatus");
+
+    const reviewHeading = document.getElementById("reviewHeading");
+    const reviewItemsList = document.getElementById("reviewItemsList");
+    const reviewSubtotal = document.getElementById("reviewSubtotal");
+    const reviewTotal = document.getElementById("reviewTotal");
+
+    const optCod = document.getElementById("optCod");
+    const optOnline = document.getElementById("optOnline");
+
+    function formatINR(amount) {
+      return `₹${Number(amount || 0).toFixed(2)}`;
+    }
+
+    function setStatus(msg, isError = false) {
+      checkoutStatus.textContent = msg;
+      checkoutStatus.classList.toggle("is-error", isError);
+    }
+
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const isCod = radio.value === "cod" && radio.checked;
+        optCod.classList.toggle("is-selected", isCod);
+        optOnline.classList.toggle("is-selected", !isCod);
+        stepNav2.classList.add("is-active");
+      });
+    });
+
+    function clearErrors() {
+      const pairs = [
+        ["shellFullName", "errFullName"],
+        ["shellEmail", "errEmail"],
+        ["shellPhone", "errPhone"],
+        ["shellPincode", "errPincode"],
+        ["shellAddress", "errAddress"]
+      ];
+      for (const [shellId, errId] of pairs) {
+        document.getElementById(shellId).classList.remove("has-error");
+        document.getElementById(errId).textContent = "";
+      }
+    }
+
+    function setFieldError(shellId, errId, message) {
+      document.getElementById(shellId).classList.add("has-error");
+      document.getElementById(errId).textContent = message;
+    }
+
+    function validateForm() {
+      clearErrors();
+      let ok = true;
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("emailAddress").value.trim();
+      const phone = document.getElementById("phoneNumber").value.trim();
+      const pincode = document.getElementById("pincode").value.trim();
+      const address = document.getElementById("deliveryAddress").value.trim();
+
+      if (fullName.length < 2) {
+        setFieldError("shellFullName", "errFullName", "Full Name is required.");
+        ok = false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError("shellEmail", "errEmail", "Valid Email Address is required.");
+        ok = false;
+      }
+      if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) {
+        setFieldError("shellPhone", "errPhone", "Phone Number is required.");
+        ok = false;
+      }
+      if (!/^[0-9]{6}$/.test(pincode)) {
+        setFieldError("shellPincode", "errPincode", "Pincode is required (6 digits).");
+        ok = false;
+      }
+      if (address.length < 8) {
+        setFieldError("shellAddress", "errAddress", "Delivery Address is required.");
+        ok = false;
+      }
+
+      return { ok, fullName, email, phone, pincode, address };
+    }
+
+    function renderOrderReview(items) {
+      reviewItemsList.textContent = "";
+      const valid = items.filter((row) => row.products);
+      const itemCount = valid.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+      const subtotal = valid.reduce(
+        (sum, row) => sum + Number(row.quantity || 0) * getEffectivePrice(row.products),
+        0
+      );
+
+      reviewHeading.textContent = `Order Review (${itemCount} ${itemCount === 1 ? "item" : "items"})`;
+      reviewSubtotal.textContent = formatINR(subtotal);
+      reviewTotal.textContent = formatINR(subtotal);
+      placeOrderLabel.textContent = `Place Order • ${formatINR(subtotal)}`;
+
+      if (valid.length === 0) {
+        const emptyP = document.createElement("p");
+        emptyP.textContent = "Your cart is empty. Add products before checking out.";
+        emptyP.style.color = "#8b2635";
+        reviewItemsList.appendChild(emptyP);
+        placeOrderBtn.disabled = true;
+        return;
+      }
+
+      for (const row of valid) {
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "review-item-row";
+
+        const left = document.createElement("div");
+        const nameEl = document.createElement("div");
+        nameEl.className = "review-item-name";
+        nameEl.textContent = `${row.products.name} (${row.products.variant})`;
+        const unitPrice = getEffectivePrice(row.products);
+        const qtyEl = document.createElement("div");
+        qtyEl.className = "review-item-qty";
+        qtyEl.textContent = `Qty: ${row.quantity} × ₹${unitPrice}`;
+        left.append(nameEl, qtyEl);
+
+        const right = document.createElement("div");
+        right.className = "review-item-price";
+        right.textContent = formatINR(Number(row.quantity) * unitPrice);
+
+        itemDiv.append(left, right);
+        reviewItemsList.appendChild(itemDiv);
+      }
+    }
+
+    function showConfirmation(result) {
+      stepNav1.classList.remove("is-active");
+      stepNav1.classList.add("is-done");
+      stepNav2.classList.remove("is-active");
+      stepNav2.classList.add("is-done");
+      stepNav3.classList.add("is-active");
+
+      checkoutFormSection.classList.add("is-hidden");
+      confirmationSection.classList.remove("is-hidden");
+
+      const confirmMeta = document.getElementById("confirmMeta");
+      confirmMeta.textContent = "";
+
+      const entries = [
+        ["Order Number", result.order_number],
+        ["Payment Method", result.payment_method === "cod" ? "Cash on Delivery (COD)" : "Online Gateway (Pending Integration)"],
+        ["Server-Verified Total", formatINR(result.total_amount)],
+        ["Status", result.order_status]
+      ];
+      for (const [k, v] of entries) {
+        const line = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = `${k}: `;
+        const span = document.createElement("span");
+        span.textContent = String(v);
+        line.append(strong, span);
+        confirmMeta.appendChild(line);
+      }
+    }
+
+    if (
+      !SUPABASE_URL ||
+      !SUPABASE_PUBLISHABLE_KEY ||
+      SUPABASE_URL.includes("YOUR_PROJECT_REF") ||
+      SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE")
+    ) {
+      setStatus("Supabase configuration missing.", true);
+      placeOrderBtn.disabled = true;
+    } else {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+      async function ensureSession() {
+        const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
+        if (sessionErr) throw sessionErr;
+        if (sessionData?.session?.user) return sessionData.session.user;
+        const { data: anonData, error: anonErr } = await supabase.auth.signInAnonymously();
+        if (anonErr) throw anonErr;
+        return anonData.user;
+      }
+
+      let currentUser = null;
+      const checkoutIdempotencyKey = crypto.randomUUID();
+
+      (async function init() {
+        try {
+          currentUser = await ensureSession();
+          const meta = currentUser.user_metadata || {};
+
+          const { data: lastOrder } = await supabase
+            .from("orders")
+            .select("full_name, email, phone, pincode, delivery_address, payment_method")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          const fillName = meta.full_name || meta.name || lastOrder?.full_name || "";
+          const fillEmail = currentUser.email || lastOrder?.email || "";
+          const fillPhone = meta.phone || lastOrder?.phone || "";
+          const fillPin = meta.default_pincode || lastOrder?.pincode || "";
+          const fillAddr = meta.default_address || lastOrder?.delivery_address || "";
+          const fillPay = meta.preferred_payment_method || lastOrder?.payment_method || "cod";
+
+          if (fillName) document.getElementById("fullName").value = fillName;
+          if (fillEmail) document.getElementById("emailAddress").value = fillEmail;
+          if (fillPhone) document.getElementById("phoneNumber").value = fillPhone;
+          if (fillPin) document.getElementById("pincode").value = fillPin;
+          if (fillAddr) document.getElementById("deliveryAddress").value = fillAddr;
+
+          const payRadio = document.querySelector(`input[name="paymentMethod"][value="${fillPay}"]`);
+          if (payRadio) {
+            payRadio.checked = true;
+            optCod.classList.toggle("is-selected", fillPay === "cod");
+            optOnline.classList.toggle("is-selected", fillPay === "online");
+          }
+
+          const { data: items, error } = await supabase
+            .from("cart_items")
+            .select("id, quantity, product_id, products(id, name, variant, price, discount_type, discount_value, stock, active)")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: true });
+          if (error) throw error;
+          renderOrderReview(items || []);
+        } catch (err) {
+          console.error("Checkout init error:", err);
+          setStatus("Unable to load your cart for checkout.", true);
+          placeOrderBtn.disabled = true;
+        }
+      })();
+
+      checkoutForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+
+        const form = validateForm();
+        if (!form.ok) {
+          setStatus("Please fix the highlighted fields above.", true);
+          return;
+        }
+
+        const paymentMethod =
+          document.querySelector('input[name="paymentMethod"]:checked')?.value || "cod";
+
+        // Automatically save profile & preferred payment method to Supabase user metadata
+        await supabase.auth.updateUser({
+          data: {
+            full_name: form.fullName,
+            phone: form.phone,
+            default_address: form.address,
+            default_pincode: form.pincode,
+            preferred_payment_method: paymentMethod
+          }
+        }).catch(() => {});
+
+        if (paymentMethod === "online") {
+          stepNav2.classList.add("is-active");
+          if (typeof window.Razorpay !== "function") {
+            setStatus("Razorpay Checkout is loading. Please try again in a moment.", true);
+            return;
+          }
+
+          placeOrderBtn.disabled = true;
+          setStatus("Creating secure Razorpay payment order...");
+
+          try {
+            const { data: sessionData } = await supabase.auth.getSession();
+            const accessToken = sessionData?.session?.access_token;
+            if (!accessToken) throw new Error("Session expired. Please refresh.");
+
+            const createRes = await fetch(`${SUPABASE_URL}/functions/v1/create-razorpay-order`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                apikey: SUPABASE_PUBLISHABLE_KEY,
+                Authorization: `Bearer ${accessToken}`
+              },
+              body: JSON.stringify({
+                full_name: form.fullName,
+                email: form.email,
+                phone: form.phone,
+                pincode: form.pincode,
+                delivery_address: form.address,
+                idempotency_key: checkoutIdempotencyKey
+              })
+            });
+
+            const createJson = await createRes.json().catch(() => null);
+            if (!createRes.ok || !createJson?.ok) {
+              throw new Error(createJson?.error || "Razorpay Edge Function not configured yet.");
+            }
+
+            const rzp = new window.Razorpay({
+              key: createJson.key_id,
+              amount: createJson.amount_paise,
+              currency: createJson.currency || "INR",
+              name: "HEE SUN",
+              description: `Order ${createJson.order_number}`,
+              order_id: createJson.razorpay_order_id,
+              prefill: {
+                name: form.fullName,
+                email: form.email,
+                contact: form.phone
+              },
+              theme: { color: "#254D32" },
+              modal: {
+                ondismiss: () => {
+                  placeOrderBtn.disabled = false;
+                  setStatus("Payment cancelled. You can try again or choose Cash on Delivery.", true);
+                }
+              },
+              handler: async (rzpResp) => {
+                setStatus("Verifying payment and sending WhatsApp confirmation...");
+                try {
+                  const verifyRes = await fetch(`${SUPABASE_URL}/functions/v1/verify-razorpay-payment`, {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      apikey: SUPABASE_PUBLISHABLE_KEY,
+                      Authorization: `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify({
+                      order_id: createJson.order_id,
+                      razorpay_order_id: rzpResp.razorpay_order_id,
+                      razorpay_payment_id: rzpResp.razorpay_payment_id,
+                      razorpay_signature: rzpResp.razorpay_signature
+                    })
+                  });
+                  const verifyJson = await verifyRes.json().catch(() => null);
+                  if (!verifyRes.ok || !verifyJson?.ok) {
+                    throw new Error(verifyJson?.error || "Payment verification failed.");
+                  }
+                  showConfirmation(verifyJson);
+                } catch (vErr) {
+                  setStatus(vErr?.message || "Payment verification failed.", true);
+                  placeOrderBtn.disabled = false;
+                }
+              }
+            });
+            rzp.open();
+          } catch (err) {
+            setStatus(err?.message || "Unable to start Razorpay payment.", true);
+            placeOrderBtn.disabled = false;
+          }
+          return;
+        }
+
+        placeOrderBtn.disabled = true;
+        setStatus("Placing order securely...");
+
+        try {
+          let { data, error } = await supabase.rpc("place_heesun_order", {
+            p_full_name: form.fullName,
+            p_email: form.email,
+            p_phone: form.phone,
+            p_pincode: form.pincode,
+            p_delivery_address: form.address,
+            p_payment_method: paymentMethod,
+            p_idempotency_key: checkoutIdempotencyKey
+          });
+
+          if (error && error.message?.includes("Could not find the function")) {
+            ({ data, error } = await supabase.rpc("place_heesun_order", {
+              p_full_name: form.fullName,
+              p_email: form.email,
+              p_phone: form.phone,
+              p_pincode: form.pincode,
+              p_delivery_address: form.address,
+              p_payment_method: paymentMethod
+            }));
+          }
+
+          if (error) throw error;
+          showConfirmation(data);
+        } catch (err) {
+          console.error("Place order error:", err);
+          setStatus(
+            err?.message?.includes("Could not find the function")
+              ? "Please run supabase/orders_schema.sql in Supabase SQL Editor first."
+              : "Could not place order. Please verify your details and try again.",
+            true
+          );
+          placeOrderBtn.disabled = false;
+        }
+      });
+    }
+  </script>
+  <a href="https://wa.me/919444729298" target="_blank" rel="noopener noreferrer" class="floating-wa-btn" aria-label="Chat with HEE SUN on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.41zm-8.46 18.35h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.89 9.89 0 0 1-1.52-5.27c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.91a9.85 9.85 0 0 1 2.91 7.01c0 5.47-4.45 9.92-9.92 9.92zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+  </a>
+</body>
+</html>

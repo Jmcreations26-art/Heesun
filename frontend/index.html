@@ -34,7 +34,7 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="#home" class="nav-link is-active" data-nav="home">Home</a>
-        <a href="#products" class="nav-link" data-nav="products">Our Products</a>
+        <a href="products.html" class="nav-link">Our Products</a>
         <a href="#ingredients" class="nav-link" data-nav="ingredients">Ingredients</a>
         <a href="story.html" class="nav-link">Our Story</a>
         <a href="#ritual" class="nav-link" data-nav="ritual">How to Use</a>
@@ -43,7 +43,7 @@
       </nav>
 
       <div class="header-actions">
-        <a href="auth.html" class="nav-link" style="margin-right: 6px;">Sign In</a>
+        <a href="auth.html" id="headerAuthLink" class="nav-link" style="margin-right: 6px;">Sign In</a>
         <a href="#contact" class="nav-cta">CONTACT US</a>
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu"
           aria-expanded="false" aria-controls="mobileNavDrawer">
@@ -57,12 +57,13 @@
   <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
     <nav class="mobile-nav-links" aria-label="Mobile Navigation">
       <a href="#home" class="mobile-nav-link">Home</a>
-      <a href="#products" class="mobile-nav-link">Our Products</a>
+      <a href="products.html" class="mobile-nav-link">Our Products</a>
       <a href="#ingredients" class="mobile-nav-link">Ingredients</a>
       <a href="story.html" class="mobile-nav-link">Our Story</a>
       <a href="#ritual" class="mobile-nav-link">How to Use</a>
+      <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
       <a href="#contact" class="mobile-nav-link">Contact</a>
-      <a href="auth.html" class="mobile-nav-link">Sign In</a>
+      <a href="auth.html" id="mobileAuthLink" class="mobile-nav-link">Sign In</a>
       <a href="#contact" class="mobile-nav-cta">CONTACT US</a>
     </nav>
   </div>
@@ -486,9 +487,14 @@
           </article>
         </div>
 
+        <div class="reveal-up" style="max-width: 780px; margin: 36px auto 20px; border-radius: 22px; overflow: hidden; border: 1px solid rgba(185, 154, 86, 0.35); background: #162b1c; box-shadow: 0 18px 42px rgba(37, 77, 50, 0.14);">
+          <video class="js-viewport-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/scene-collection.jpg" style="width: 100%; height: auto; display: block; max-height: 460px; object-fit: cover;">
+            <source src="assets/videos/how-to-use-ritual.mp4" type="video/mp4" />
+          </video>
+        </div>
+
         <p class="ritual-note reveal-up">
-          <strong>Note:</strong> Herbal Shikakai Powder and Herbal Shikakai Shampoo are <em>alternative cleansing
-            options</em> — you do not need to use both in the same wash.
+          <strong>Note:</strong> This <em>How to Use</em> ritual guide is <strong>only for these three HEE SUN products</strong> (Herbal Hair Oil, Herbal Shikakai Powder, and Herbal Shikakai Shampoo). Herbal Shikakai Powder and Herbal Shikakai Shampoo are <em>alternative cleansing options</em> — you do not need to use both in the same wash.
         </p>
       </div>
     </section>
@@ -532,6 +538,51 @@
       </div>
     </section>
 
+    <!-- 7B. FOUNDERS & LEADERSHIP SECTION -->
+    <section id="founders" style="padding: 80px 0; background: #ffffff; border-top: 1px solid rgba(37, 77, 50, 0.08);">
+      <div class="container">
+        <header class="section-header reveal-up" style="margin-bottom: 44px;">
+          <span class="section-eyebrow">ROOTED IN TRADITION · DRIVEN BY NATURE · INSPIRED BY WELLNESS</span>
+          <h2 class="section-title">The Founders Behind HEE SUN</h2>
+          <p class="section-subtitle">
+            Born from over 25 years of market trust in Chennai and a shared mission to revive honest, traditional herbal hair care.
+          </p>
+        </header>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px; max-width: 920px; margin: 0 auto;">
+          <article class="reveal-up" style="background: var(--cream); border: 1px solid rgba(185, 154, 86, 0.3); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="aspect-ratio: 4 / 4.2; max-height: 360px; overflow: hidden; background: #e9d9bc;">
+              <img src="assets/director-radha.jpg" alt="M N Radha Krushnan — Director & Founder" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; transform: scale(1.22); transform-origin: 50% 36%; display: block;" loading="lazy" />
+            </div>
+            <div style="padding: 22px 24px 26px;">
+              <span style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--earth);">Director &amp; Founder</span>
+              <h3 style="margin: 6px 0 10px; font-size: 1.55rem; color: var(--forest);">M N Radha Krushnan</h3>
+              <p style="margin: 0; font-size: 0.92rem; line-height: 1.65; color: rgba(37, 77, 50, 0.85);">
+                With over 25 years of experience as a distributor in the Chennai market and founder of RDS Dry Snacks, he started HEE SUN to restore trust, honesty, and traditional herbal goodness to everyday hair care.
+              </p>
+            </div>
+          </article>
+
+          <article class="reveal-up" style="background: var(--cream); border: 1px solid rgba(185, 154, 86, 0.3); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="aspect-ratio: 4 / 4.2; max-height: 360px; overflow: hidden; background: #e9d9bc;">
+              <img src="assets/director-ilakiya.png" alt="Mrs. Ilakiya — Director" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;" loading="lazy" />
+            </div>
+            <div style="padding: 22px 24px 26px;">
+              <span style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--earth);">Director</span>
+              <h3 style="margin: 6px 0 10px; font-size: 1.55rem; color: var(--forest);">Mrs. Ilakiya</h3>
+              <p style="margin: 0; font-size: 0.92rem; line-height: 1.65; color: rgba(37, 77, 50, 0.85);">
+                Joined hands in building HEE SUN after experiencing the herbal formulations firsthand—combining traditional botanical wisdom with thoughtful formulation and premium presentation.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div style="text-align: center; margin-top: 34px;">
+          <a href="story.html" class="btn-outline">Read Our Full Story →</a>
+        </div>
+      </div>
+    </section>
+
     <!-- 8. CONTACT AND ENQUIRY SECTION -->
     <section id="contact" class="section-contact">
       <div class="container contact-grid">
@@ -544,27 +595,27 @@
           </p>
 
           <div class="contact-details-list">
-            <a href="tel:+91XXXXXXXXXX" class="contact-detail-item">
+            <a href="tel:+919444729298" class="contact-detail-item">
               <span class="cd-label">Phone</span>
-              <span class="cd-value">+91 XXXXXXXXXX</span>
+              <span class="cd-value">+91 94447 29298</span>
             </a>
-            <a href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener noreferrer" class="contact-detail-item">
+            <a href="https://wa.me/919444729298" target="_blank" rel="noopener noreferrer" class="contact-detail-item">
               <span class="cd-label">WhatsApp</span>
-              <span class="cd-value">+91 XXXXXXXXXX (Chat on WhatsApp)</span>
+              <span class="cd-value">+91 94447 29298 (Chat on WhatsApp)</span>
             </a>
-            <a href="mailto:official-email@example.com" class="contact-detail-item">
+            <a href="mailto:heesun.info@gmail.com" class="contact-detail-item">
               <span class="cd-label">Email</span>
-              <span class="cd-value">official-email@example.com</span>
+              <span class="cd-value">heesun.info@gmail.com</span>
             </a>
             <div class="contact-detail-item">
               <span class="cd-label">Address</span>
-              <span class="cd-value">Business address to be updated with verified location</span>
+              <span class="cd-value">Plot No 4, 1st Street, KGK Nagar, Keelkattalai, Chennai - 600117</span>
             </div>
           </div>
 
           <div class="contact-quick-buttons">
-            <a href="tel:+91XXXXXXXXXX" class="btn-primary">Contact Us</a>
-            <a href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener noreferrer" class="btn-outline">WhatsApp
+            <a href="tel:+919444729298" class="btn-primary">Contact Us</a>
+            <a href="https://wa.me/919444729298" target="_blank" rel="noopener noreferrer" class="btn-outline">WhatsApp
               Us</a>
             <a href="#enquiryForm" class="btn-text">Send an Enquiry ↓</a>
           </div>
@@ -588,7 +639,7 @@
             </div>
             <div class="form-field">
               <label for="enqPhone">Phone Number <span aria-hidden="true">*</span></label>
-              <input type="tel" id="enqPhone" name="phone" required pattern="^[0-9+\-\s()]{7,20}$"
+              <input type="tel" id="enqPhone" name="phone" required pattern="[0-9+()\s-]{7,20}"
                 placeholder="+91 XXXXX XXXXX" autocomplete="tel" />
               <span class="field-error" id="errPhone"></span>
             </div>
@@ -631,15 +682,16 @@
       <div class="footer-col">
         <h4>Explore</h4>
         <a href="#ingredients">Botanical Ingredients</a>
-        <a href="#story">Our Herbal Philosophy</a>
+        <a href="story.html">Our Herbal Philosophy</a>
         <a href="#ritual">Hair-Care Ritual</a>
         <a href="#contact">Contact &amp; Enquiry</a>
       </div>
       <div class="footer-col">
         <h4>Connect</h4>
-        <a href="tel:+91XXXXXXXXXX">+91 XXXXXXXXXX</a>
-        <a href="mailto:official-email@example.com">official-email@example.com</a>
-        <a href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="tel:+919444729298">+91 94447 29298</a>
+        <a href="mailto:heesun.info@gmail.com">heesun.info@gmail.com</a>
+        <a href="https://wa.me/919444729298" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <span style="display:block;margin-top:6px;font-size:0.86rem;opacity:0.85;">Plot No 4, 1st Street, KGK Nagar, Keelkattalai, Chennai - 600117</span>
       </div>
     </div>
     <div class="container footer-bottom">
@@ -656,6 +708,7 @@
   </dialog>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="utils/navAuth.js"></script>
 </body>
 
 </html>

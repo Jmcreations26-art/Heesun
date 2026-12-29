@@ -404,3 +404,83 @@ button, input, select { font-family: inherit; }
     padding: 24px 18px;
   }
 }
+
+@media (max-width: 380px) {
+  .admin-topbar {
+    padding: 10px 10px;
+  }
+  .admin-content {
+    padding: 14px 10px;
+  }
+  .admin-card {
+    padding: 12px;
+  }
+  .admin-login-card {
+    padding: 18px 14px;
+  }
+}
+
+/* Loading skeletons & refresh spinner */
+.admin-boot-loader {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--admin-cream);
+  color: var(--admin-forest);
+  font-family: var(--admin-font-sans);
+}
+
+.admin-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(37, 77, 50, 0.18);
+  border-top-color: var(--admin-forest);
+  border-radius: 50%;
+  animation: adminSpin 0.75s linear infinite;
+}
+
+@keyframes adminSpin {
+  to { transform: rotate(360deg); }
+}
+
+.admin-skeleton {
+  border-radius: 14px;
+  background: linear-gradient(90deg, #efe8da 25%, #f7f3ea 50%, #efe8da 75%);
+  background-size: 200% 100%;
+  animation: adminShimmer 1.3s infinite;
+}
+
+@keyframes adminShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.admin-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-beige);
+  background: #ffffff;
+  color: var(--admin-forest);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.admin-refresh-btn:hover {
+  background: var(--admin-cream);
+}
+
+.admin-refresh-btn.is-spinning svg {
+  animation: adminSpin 0.75s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-spinner, .admin-skeleton, .admin-refresh-btn.is-spinning svg {
+    animation: none;
+  }
+}

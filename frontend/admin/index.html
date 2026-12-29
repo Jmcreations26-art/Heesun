@@ -3,14 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HEE SUN — Owner Admin Preview</title>
+  <title>HEE SUN — Admin Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/admin/styles/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    .dash-alerts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .alert-tile {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(180, 35, 24, 0.22);
+      background: #fff8f7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: #7a271a;
+    }
+    .alert-tile.is-ok {
+      border-color: rgba(37, 77, 50, 0.18);
+      background: #f3f9f4;
+      color: #1f5633;
+    }
+    .alert-count {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+    .rank-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .rank-high { background: #e6f4ea; color: #1a532d; }
+    .rank-low { background: #fef3c7; color: #92400e; }
+  </style>
 </head>
 <body>
-  <div id="adminApp"></div>
-  <script type="module" src="/admin/adminApp.js"></script>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading HEE SUN Admin Dashboard...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import {
+      createAdminSupabase,
+      checkAdminSession,
+      renderAdminLogin,
+      renderAdminShell,
+      renderAdminLoading,
+      observeLazySection,
+      esc,
+      formatINR
+    } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+
+    async function loadDashboard(session) {
+      renderAdminLoading(root, "dashboard", "Dashboard");
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
+      const thirtyMinsAgo = new Date(now.getTime() - 30 * 60 * 1000).toISOString();
+
+      // Step 1: Fast top-section fetch (KPIs + Alerts + Recent Orders)
+      const [prodRes, orderRes, cartRes] = await Promise.all([
+        supabase.from("products").select("id, name, variant, price, stock, active"),
+        supabase.from("orders").select("id, order_number, full_name, order_status, payment_status, total_amount, created_at").order("created_at", { ascending: false }).limit(100),
+        supabase.from("cart_items").select("id, user_id, quantity")
+      ]);
+
+      const products = prodRes.data || [];
+      const orders = orderRes.data || [];
+      const carts = cartRes.data || [];
+
+      const validOrders = orders.filter((o) => o.order_status !== "cancelled");
+      const todayOrders = validOrders.filter((o) => o.created_at >= startOfToday);
+      const todayRevenue = todayOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const todayAov = todayOrders.length ? Math.round(todayRevenue / todayOrders.length) : 0;
+
+      const thisMonthOrders = validOrders.filter((o) => o.created_at >= startOfMonth);
+      const lastMonthOrders = validOrders.filter((o) => o.created_at >= startOfLastMonth && o.created_at < startOfMonth);
+      const thisMonthRev = thisMonthOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+      const lastMonthRev = lastMonthOrders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+
+      const lowStockCount = products.filter((p) => p.active && Number(p.stock) <= 10).length;
+      const abandonedUsers = new Set(carts.map((c) => c.user_id)).size;
+      const failedPayments = orders.filter((o) => o.payment_status === "failed").length;
+      const stalePending = orders.filter((o) => o.order_status === "placed" && o.created_at < thirtyMinsAgo).length;
+
+      const html = `
+        <div class="dash-alerts">
+          <div class="alert-tile ${lowStockCount === 0 ? "is-ok" : ""}"><span>Low Stock (&le;10)</span><span class="alert-count">${lowStockCount}</span></div>
+          <div class="alert-tile ${abandonedUsers === 0 ? "is-ok" : ""}"><span>Active / Abandoned Carts</span><span class="alert-count">${abandonedUsers}</span></div>
+          <div class="alert-tile ${failedPayments === 0 ? "is-ok" : ""}"><span>Failed Payments</span><span class="alert-count">${failedPayments}</span></div>
+          <div class="alert-tile ${stalePending === 0 ? "is-ok" : ""}"><span>Pending &gt; 30 min</span><span class="alert-count">${stalePending}</span></div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="admin-card"><div class="kpi-label">Today Orders / Revenue</div><div class="kpi-value">${todayOrders.length} / ${formatINR(todayRevenue)}</div></div>
+          <div class="admin-card"><div class="kpi-label">Today AOV</div><div class="kpi-value">${formatINR(todayAov)}</div></div>
+          <div class="admin-card"><div class="kpi-label">This Month vs Last</div><div class="kpi-value" style="font-size:1.35rem;">${formatINR(thisMonthRev)} <span style="font-size:.82rem;color:var(--admin-earth);">vs ${formatINR(lastMonthRev)}</span></div></div>
+          <div class="admin-card"><div class="kpi-label">Total Orders Loaded</div><div class="kpi-value">${orders.length}</div></div>
+        </div>
+
+        <div id="lazyChartsSection">
+          <div class="admin-skeleton" style="height:260px;margin-bottom:20px;"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="admin-card">
+            <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Recent 10 Orders</h3>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${orders.slice(0, 10).map((o) => `
+                    <tr>
+                      <td><strong>${esc(o.order_number)}</strong></td>
+                      <td>${esc(o.full_name)}</td>
+                      <td>${formatINR(o.total_amount)}</td>
+                      <td><span class="status-badge">${esc(o.order_status)}</span></td>
+                    </tr>
+                  `).join("") || `<tr><td colspan="4">No orders yet.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-card" id="lazyAuditSection">
+            <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Recent 10 Audit Log Entries</h3>
+            <div class="admin-skeleton" style="height:180px;"></div>
+          </div>
+        </div>
+      `;
+
+      renderAdminShell(root, "dashboard", "Dashboard", html, supabase, session.user.email, () => loadDashboard(session));
+
+      // Step 2: Lazy-load Charts on scroll
+      observeLazySection(document.getElementById("lazyChartsSection"), async () => {
+        const [itemRes, eventRes] = await Promise.all([
+          supabase.from("order_items").select("order_id, product_id, product_name, product_variant, quantity, line_total"),
+          supabase.from("events").select("event_type").gte("created_at", startOfMonth)
+        ]);
+        const orderItems = itemRes.data || [];
+        const events = eventRes.data || [];
+
+        const perfMap = new Map();
+        for (const p of products) {
+          perfMap.set(p.id, { label: `${p.name} (${p.variant})`, units: 0, revenue: 0 });
+        }
+        const validOrderIds = new Set(validOrders.map((o) => o.id));
+        for (const it of orderItems) {
+          if (!validOrderIds.has(it.order_id)) continue;
+          const entry = perfMap.get(it.product_id) || { label: `${it.product_name} (${it.product_variant})`, units: 0, revenue: 0 };
+          entry.units += Number(it.quantity || 0);
+          entry.revenue += Number(it.line_total || 0);
+          perfMap.set(it.product_id, entry);
+        }
+        const sortedByRevenue = Array.from(perfMap.values()).sort((a, b) => b.revenue - a.revenue);
+        const highestProduct = sortedByRevenue[0];
+        const leastProduct = sortedByRevenue[sortedByRevenue.length - 1];
+
+        const viewCount = events.filter((e) => e.event_type === "view").length || Math.max(orders.length * 6, carts.length * 3, 1);
+        const cartEventCount = events.filter((e) => e.event_type === "add_to_cart").length || Math.max(carts.length + orders.length, 0);
+        const checkoutCount = events.filter((e) => e.event_type === "checkout").length || orders.length;
+        const purchaseCount = validOrders.length;
+
+        const target = document.getElementById("lazyChartsSection");
+        if (!target) return;
+        target.innerHTML = `
+          ${highestProduct ? `
+            <div class="kpi-grid" style="margin-bottom:20px;">
+              <div class="admin-card">
+                <span class="rank-badge rank-high">Highest Sold &amp; Revenue</span>
+                <div style="font-weight:700;margin-top:8px;color:var(--admin-forest);">${esc(highestProduct.label)}</div>
+                <div style="font-size:.88rem;color:var(--admin-earth);margin-top:4px;">${highestProduct.units} units · ${formatINR(highestProduct.revenue)} generated</div>
+              </div>
+              <div class="admin-card">
+                <span class="rank-badge rank-low">Least Sold &amp; Revenue</span>
+                <div style="font-weight:700;margin-top:8px;color:var(--admin-forest);">${esc(leastProduct?.label || "-")}</div>
+                <div style="font-size:.88rem;color:var(--admin-earth);margin-top:4px;">${leastProduct?.units || 0} units · ${formatINR(leastProduct?.revenue || 0)} generated</div>
+              </div>
+            </div>
+          ` : ""}
+          <div class="charts-grid">
+            <div class="admin-card">
+              <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Product Revenue Generated (Highest → Least)</h3>
+              <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+            </div>
+            <div class="admin-card">
+              <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Units Sold per Product &amp; Conversion Funnel</h3>
+              <div class="chart-box"><canvas id="unitsChart"></canvas></div>
+            </div>
+          </div>
+        `;
+
+        if (window.Chart && sortedByRevenue.length > 0) {
+          new window.Chart(document.getElementById("revenueChart"), {
+            type: "bar",
+            data: {
+              labels: sortedByRevenue.map((p) => p.label),
+              datasets: [{
+                label: "Revenue (₹)",
+                data: sortedByRevenue.map((p) => p.revenue),
+                backgroundColor: sortedByRevenue.map((_, i) => i === 0 ? "#254D32" : i === sortedByRevenue.length - 1 ? "#B99A56" : "#526D42"),
+                borderRadius: 8
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+          });
+
+          new window.Chart(document.getElementById("unitsChart"), {
+            type: "bar",
+            data: {
+              labels: sortedByRevenue.map((p) => p.label),
+              datasets: [{
+                label: "Units Sold",
+                data: sortedByRevenue.map((p) => p.units),
+                backgroundColor: "#526D42",
+                borderRadius: 8
+              }]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                title: { display: true, text: `Funnel: Views (${viewCount}) → Cart (${cartEventCount}) → Checkout (${checkoutCount}) → Purchase (${purchaseCount})` }
+              },
+              scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+          });
+        }
+      });
+
+      // Step 3: Lazy-load Audit Log on scroll
+      observeLazySection(document.getElementById("lazyAuditSection"), async () => {
+        const { data: audits } = await supabase.from("audit_log").select("id, action, entity_type, created_at").order("created_at", { ascending: false }).limit(10);
+        const target = document.getElementById("lazyAuditSection");
+        if (!target) return;
+        target.innerHTML = `
+          <h3 class="admin-heading" style="font-size:1.35rem;margin-bottom:12px;">Recent 10 Audit Log Entries</h3>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Action</th><th>Entity</th><th>Time</th></tr></thead>
+              <tbody>
+                ${(audits || []).map((a) => `
+                  <tr>
+                    <td><strong>${esc(a.action)}</strong></td>
+                    <td>${esc(a.entity_type)}</td>
+                    <td style="font-size:.8rem;color:var(--admin-earth);">${new Date(a.created_at).toLocaleString()}</td>
+                  </tr>
+                `).join("") || `<tr><td colspan="3">No audit entries yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      });
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "dashboard", "Dashboard");
+      const session = await checkAdminSession(supabase);
+      if (session) {
+        await loadDashboard(session);
+      } else {
+        renderAdminLogin(root, supabase, loadDashboard);
+      }
+    })();
+  </script>
 </body>
 </html>

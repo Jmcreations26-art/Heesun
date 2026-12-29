@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { createAppServer } from "../src/app.js";
+import { PROJECT_ROOT } from "../src/config/env.js";
 import { PRIVATE_FORBIDDEN_FIELDS } from "../../shared/contracts.js";
 
 process.env.NODE_ENV = "test";
@@ -9,13 +12,22 @@ async function withServer(fn) {
   const server = createAppServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
-  try { await fn(baseUrl); } finally { await new Promise((resolve) => server.close(resolve)); }
+  try {
+    await fn(baseUrl);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 }
 
-test("GET /api/health returns healthy status", async () => {
+test("GET /api/health returns healthy status and production security headers", async () => {
   await withServer(async (baseUrl) => {
     const res = await fetch(`${baseUrl}/api/health`);
     assert.equal(res.status, 200);
+    assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(res.headers.get("x-frame-options"), "DENY");
+    assert.equal(res.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    assert.ok(res.headers.get("content-security-policy"));
+
     const body = await res.json();
     assert.equal(body.ok, true);
     assert.equal(body.data.status, "healthy");
@@ -48,57 +60,103 @@ test("GET /api/public/products/:slug returns single product or 404/400", async (
   });
 });
 
-test("Static public pages inside frontend/ serve with HTTP 200", async () => {
+test("GET /api/public/supabase-config never leaks secret or service_role keys", async () => {
   await withServer(async (baseUrl) => {
-    for (const route of ["/", "/product.html", "/ingredients.html", "/story.html", "/builder.html", "/auth.html", "/admin", "/admin/adminApp.js", "/admin/services/adminApiClient.js", "/api/client.js"]) {
-      const res = await fetch(`${baseUrl}${route}`);
-      assert.equal(res.status, 200, `Expected 200 for ${route}`);
-    }
+    const res = await fetch(`${baseUrl}/api/public/supabase-config`);
+    assert.equal(res.status, 200);
+    const text = await res.text();
+    const body = JSON.parse(text);
+    assert.equal(body.ok, true);
+    assert.ok("url" in body.data);
+    assert.ok("publishableKey" in body.data);
+    assert.equal("secretKey" in body.data, false);
+    assert.equal("serviceRoleKey" in body.data, false);
+    assert.equal(text.includes("sb_secret_"), false);
   });
 });
 
-test("Temporary admin login, session check, and logout work with HttpOnly cookie", async () => {
+test("All public, commerce, and admin HTML pages serve with HTTP 200 and asset caching works", async () => {
   await withServer(async (baseUrl) => {
-    // 1. Unauthenticated session returns 401
-    const unauth = await fetch(`${baseUrl}/api/admin/temp-session`);
-    assert.equal(unauth.status, 401);
+    const routes = [
+      "/",
+      "/products.html",
+      "/cart.html",
+      "/checkout.html",
+      "/profile.html",
+      "/auth.html",
+      "/product.html",
+      "/ingredients.html",
+      "/story.html",
+      "/builder.html",
+      "/admin",
+      "/admin/index.html",
+      "/admin/products.html",
+      "/admin/discounts.html",
+      "/admin/orders.html",
+      "/admin/inventory.html",
+      "/admin/customers.html",
+      "/admin/analytics.html",
+      "/admin/audit.html"
+    ];
+    for (const route of routes) {
+      const res = await fetch(`${baseUrl}${route}`);
+      assert.equal(res.status, 200, `Expected 200 for ${route}`);
+    }
 
-    // 2. Wrong password returns 401
-    const badLogin = await fetch(`${baseUrl}/api/admin/temp-login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "admin@heesun.in", password: "wrong" })
-    });
-    assert.equal(badLogin.status, 401);
+    const assetRes = await fetch(`${baseUrl}/assets/logo.png`);
+    assert.equal(assetRes.status, 200);
+    assert.match(assetRes.headers.get("cache-control") || "", /max-age=604800/);
+  });
+});
 
-    // 3. Valid credentials return 200 and HttpOnly cookie
-    const goodLogin = await fetch(`${baseUrl}/api/admin/temp-login`, {
+test("Legacy temporary admin login endpoint is disabled (F-01)", async () => {
+  await withServer(async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/admin/temp-login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: "admin@heesun.in", password: "HeeSun@2026" })
     });
-    assert.equal(goodLogin.status, 200);
-    const setCookie = goodLogin.headers.get("set-cookie");
-    assert.ok(setCookie && setCookie.includes("heesun_temp_admin=") && setCookie.includes("HttpOnly"));
-    const cookiePair = setCookie.split(";")[0];
-
-    // 4. Session check succeeds with cookie
-    const authed = await fetch(`${baseUrl}/api/admin/temp-session`, {
-      headers: { Cookie: cookiePair }
-    });
-    assert.equal(authed.status, 200);
-    assert.equal((await authed.json()).data.authenticated, true);
-
-    // 5. Logout clears session
-    const logout = await fetch(`${baseUrl}/api/admin/temp-logout`, {
-      method: "POST",
-      headers: { Cookie: cookiePair }
-    });
-    assert.equal(logout.status, 200);
-
-    const afterLogout = await fetch(`${baseUrl}/api/admin/temp-session`, {
-      headers: { Cookie: cookiePair }
-    });
-    assert.equal(afterLogout.status, 401);
+    assert.equal(res.status, 404);
   });
+});
+
+test("Security static checks: RLS enabled in SQL schemas and no service_role key in frontend/", () => {
+  const sqlDir = path.join(PROJECT_ROOT, "supabase");
+  const sqlFiles = fs.readdirSync(sqlDir).filter((f) => f.endsWith(".sql"));
+  const combinedSql = sqlFiles.map((f) => fs.readFileSync(path.join(sqlDir, f), "utf8")).join("\n");
+
+  for (const tbl of [
+    "public.products",
+    "public.cart_items",
+    "public.orders",
+    "public.order_items",
+    "public.profiles",
+    "public.product_costs",
+    "public.product_details",
+    "public.product_media",
+    "public.discounts",
+    "public.order_status_history",
+    "public.stock_movements",
+    "public.audit_log",
+    "public.events",
+    "public.settings"
+  ]) {
+    assert.ok(
+      combinedSql.includes(`alter table ${tbl} enable row level security`),
+      `Missing RLS on ${tbl}`
+    );
+  }
+
+  const frontendDir = path.join(PROJECT_ROOT, "frontend");
+  const scanDir = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) scanDir(full);
+      else if (/\.(html|js)$/i.test(entry.name)) {
+        const content = fs.readFileSync(full, "utf8");
+        assert.equal(content.includes("sb_secret_"), false, `Secret key found in ${full}`);
+      }
+    }
+  };
+  scanDir(frontendDir);
 });

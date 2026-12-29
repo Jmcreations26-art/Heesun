@@ -108,7 +108,7 @@ function initHeroSlider() {
     const vh = window.innerHeight;
     const isMobile = vw <= 820 || (vh > vw && vw <= 900);
     if (isMobile) {
-      unitPx = Math.min(vw / 640, Math.max(320, vh - 200) / 620);
+      unitPx = Math.min(vw / 640, Math.max(260, vh - 190) / 620);
       document.documentElement.style.setProperty("--fy", "8px");
       document.documentElement.style.setProperty("--n", "1");
     } else {
@@ -844,7 +844,7 @@ function initSiteChrome() {
   const form = document.getElementById("enquiryForm");
   const statusEl = document.getElementById("formStatus");
 
-  form?.addEventListener("submit", (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("enqName");
     const phone = document.getElementById("enqPhone");
@@ -868,18 +868,102 @@ function initSiteChrome() {
       return;
     }
 
-    const bodyText = `Name: ${name.value.trim()}\nPhone: ${phone.value.trim()}\nEmail: ${email.value.trim()}\n\nMessage:\n${msg.value.trim()}`;
-    const mailHref = `mailto:official-email@example.com?subject=${encodeURIComponent("HEE SUN Product Enquiry")}&body=${encodeURIComponent(bodyText)}`;
-    const waHref = `https://wa.me/91XXXXXXXXXX?text=${encodeURIComponent(bodyText)}`;
+    const n = name.value.trim();
+    const p = phone.value.trim();
+    const em = email.value.trim();
+    const m = msg.value.trim();
+    const bodyText = `Name: ${n}\nPhone: ${p}\nEmail: ${em}\n\nMessage:\n${m}`;
+    const mailHref = `mailto:heesun.info@gmail.com?subject=${encodeURIComponent("HEE SUN Product Enquiry")}&body=${encodeURIComponent(bodyText)}`;
+    const waHref = `https://wa.me/919444729298?text=${encodeURIComponent(bodyText)}`;
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = "Sending enquiry...";
+
+    let sentSilently = false;
+    let savedToDb = false;
+
+    try {
+      const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = await import("./config/supabase.js");
+      if (
+        SUPABASE_URL &&
+        SUPABASE_PUBLISHABLE_KEY &&
+        !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+        !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE")
+      ) {
+        try {
+          const edgeRes = await fetch(`${SUPABASE_URL}/functions/v1/send-enquiry`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_PUBLISHABLE_KEY,
+              Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+            },
+            body: JSON.stringify({ name: n, phone: p, email: em, message: m })
+          });
+          if (edgeRes.ok) {
+            const edgeJson = await edgeRes.json().catch(() => null);
+            if (edgeJson?.ok) {
+              savedToDb = true;
+              sentSilently = Boolean(edgeJson.emailSent || edgeJson.whatsappSent);
+            }
+          }
+        } catch {
+          // Fall back to direct REST insert if Edge Function isn't deployed yet
+        }
+
+        if (!savedToDb) {
+          const restRes = await fetch(`${SUPABASE_URL}/rest/v1/enquiries`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_PUBLISHABLE_KEY,
+              Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ name: n, phone: p, email: em, message: m, status: "new" })
+          });
+          if (restRes.ok) savedToDb = true;
+        }
+      }
+
+      if (!sentSilently) {
+        try {
+          const localRes = await fetch("/api/public/send-enquiry", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: n, phone: p, email: em, message: m })
+          });
+          const localJson = await localRes.json().catch(() => null);
+          if (localRes.ok && localJson?.emailSent) {
+            sentSilently = true;
+          } else if (localJson?.error?.message) {
+            console.warn("Email service response:", localJson.error.message);
+          }
+        } catch {
+          // Ignore when running without local Node server
+        }
+      }
+    } catch {
+      // Fall back to manual Email/WhatsApp buttons below
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
 
     if (statusEl) {
-      statusEl.innerHTML = `
-        <strong>Enquiry validated.</strong> Because this static brand site has no server backend configured, choose how to send your enquiry directly:
-        <div class="form-status-actions">
-          <a href="${mailHref}" class="btn-primary">Send via Email</a>
-          <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-outline">Send via WhatsApp</a>
-        </div>
-      `;
+      if (sentSilently) {
+        statusEl.textContent = "Enquiry sent! Our team has received your message and will contact you shortly.";
+        form.reset();
+      } else {
+        statusEl.innerHTML = `
+          <strong>${savedToDb ? "Enquiry saved to HEE SUN." : "Enquiry validated."}</strong> Choose how to send your enquiry directly:
+          <div class="form-status-actions">
+            <a href="${mailHref}" class="btn-primary">Send via Email</a>
+            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-outline">Send via WhatsApp</a>
+          </div>
+        `;
+        if (savedToDb) form.reset();
+      }
     }
   });
 }

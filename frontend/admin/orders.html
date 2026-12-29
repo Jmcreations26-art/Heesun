@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Admin Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/styles/admin.css" />
+</head>
+<body>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading Orders...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { createAdminSupabase, checkAdminSession, renderAdminLogin, renderAdminShell, renderAdminLoading, esc, formatINR } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+    let state = { session: null, orders: [], history: [], selectedOrderId: null, fStatus: "all", fPay: "all", page: 0, pageSize: 25, totalOrders: 0, banner: "" };
+
+    async function fetchAll() {
+      const from = state.page * state.pageSize;
+      const to = from + state.pageSize - 1;
+      const { data, count } = await supabase
+        .from("orders")
+        .select("*, order_items(product_name, product_variant, quantity, unit_price, line_total)", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
+      state.orders = data || [];
+      state.totalOrders = count || 0;
+      if (state.selectedOrderId) {
+        const { data: hist } = await supabase
+          .from("order_status_history")
+          .select("*")
+          .eq("order_id", state.selectedOrderId)
+          .order("created_at", { ascending: true });
+        state.history = hist || [];
+      }
+    }
+
+    function render() {
+      const filtered = state.orders.filter((o) => {
+        if (state.fStatus !== "all" && o.order_status !== state.fStatus) return false;
+        if (state.fPay !== "all" && o.payment_method !== state.fPay) return false;
+        return true;
+      });
+      const selected = state.orders.find((o) => o.id === state.selectedOrderId) || null;
+
+      const html = `
+        ${state.banner ? `<div class="admin-card" style="padding:12px 18px;margin-bottom:16px;background:#eef7f0;border-color:#b7dec0;color:#1a532d;">${esc(state.banner)}</div>` : ""}
+
+        <div class="admin-card" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 class="admin-heading" style="font-size:1.5rem;margin:0;">Orders (${filtered.length})</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="fStatus" style="padding:8px 12px;border:1px solid #d5cbb8;border-radius:10px;">
+                <option value="all">All Statuses</option>
+                ${["placed", "confirmed", "shipped", "delivered", "cancelled"].map((s) => `<option value="${s}" ${state.fStatus === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <select id="fPay" style="padding:8px 12px;border:1px solid #d5cbb8;border-radius:10px;">
+                <option value="all">All Payment Methods</option>
+                <option value="cod" ${state.fPay === "cod" ? "selected" : ""}>COD</option>
+                <option value="online" ${state.fPay === "online" ? "selected" : ""}>Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>View</th></tr></thead>
+              <tbody>
+                ${filtered.map((o) => `
+                  <tr>
+                    <td><strong>${esc(o.order_number)}</strong></td>
+                    <td>${esc(o.full_name)}<br /><span style="font-size:.78rem;color:var(--admin-earth);">${esc(o.phone)}</span></td>
+                    <td>${(o.order_items || []).reduce((s, i) => s + Number(i.quantity || 0), 0)}</td>
+                    <td><strong>${formatINR(o.total_amount)}</strong></td>
+                    <td style="text-transform:uppercase;font-size:.8rem;">${esc(o.payment_method)} (${esc(o.payment_status)})</td>
+                    <td><span class="status-badge">${esc(o.order_status)}</span></td>
+                    <td style="font-size:.8rem;">${new Date(o.created_at).toLocaleString()}</td>
+                    <td><button type="button" class="admin-btn admin-btn-outline js-view-order" data-id="${esc(o.id)}" style="padding:6px 12px;font-size:.78rem;">Manage</button></td>
+                  </tr>
+                `).join("") || `<tr><td colspan="8">No matching orders.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+            <span style="font-size:.82rem;color:var(--admin-earth);">Page ${state.page + 1} · Total: ${state.totalOrders}</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="admin-btn admin-btn-outline" id="ordPrevBtn" ${state.page === 0 ? "disabled" : ""} style="padding:6px 12px;font-size:.78rem;">← Prev</button>
+              <button type="button" class="admin-btn admin-btn-outline" id="ordNextBtn" ${(state.page + 1) * state.pageSize >= state.totalOrders ? "disabled" : ""} style="padding:6px 12px;font-size:.78rem;">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        ${selected ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;">
+            <div class="admin-card">
+              <h3 class="admin-heading" style="font-size:1.4rem;margin-bottom:10px;">Order ${esc(selected.order_number)}</h3>
+              <p style="margin:0 0 8px;"><strong>Customer:</strong> ${esc(selected.full_name)} · ${esc(selected.phone)} · ${esc(selected.email)}</p>
+              <p style="margin:0 0 12px;"><strong>Address:</strong> ${esc(selected.delivery_address)} (PIN: ${esc(selected.pincode)})</p>
+              <ul style="margin:0 0 12px;padding-left:18px;">
+                ${(selected.order_items || []).map((it) => `<li>${esc(it.product_name)} (${esc(it.product_variant)}) × ${Number(it.quantity)} = <strong>${formatINR(it.line_total)}</strong></li>`).join("")}
+              </ul>
+              <p style="margin:0 0 14px;"><strong>Total:</strong> ${formatINR(selected.total_amount)} · <strong>Refunded:</strong> ${formatINR(selected.refund_amount || 0)}</p>
+
+              <h4 style="margin:0 0 8px;">Status Timeline</h4>
+              <ul style="margin:0;padding-left:18px;font-size:.84rem;color:var(--admin-earth);">
+                ${state.history.map((h) => `<li>${esc(h.from_status || "new")} → <strong>${esc(h.to_status)}</strong> (${new Date(h.created_at).toLocaleString()})</li>`).join("") || `<li>Created as <strong>${esc(selected.order_status)}</strong></li>`}
+              </ul>
+            </div>
+
+            <div class="admin-card">
+              <h3 class="admin-heading" style="font-size:1.4rem;margin-bottom:12px;">Update Status / Tracking / Refund</h3>
+              <form id="orderTransitionForm" style="display:grid;gap:12px;">
+                <div class="admin-field">
+                  <label for="oStatus">New Status</label>
+                  <select id="oStatus">
+                    ${["placed", "confirmed", "shipped", "delivered", "cancelled"].map((s) => `<option value="${s}" ${selected.order_status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="admin-field"><label for="oCourier">Courier</label><input id="oCourier" value="${esc(selected.courier || "")}" placeholder="e.g. India Post / DTDC" /></div>
+                <div class="admin-field"><label for="oTrack">Tracking Number</label><input id="oTrack" value="${esc(selected.tracking_number || "")}" /></div>
+                <div class="admin-field"><label for="oCancelReason">Cancellation / Refund Reason</label><input id="oCancelReason" value="${esc(selected.cancellation_reason || "")}" /></div>
+                <div class="admin-field"><label for="oRefund">Refund Amount (₹)</label><input id="oRefund" type="number" min="0" value="${Number(selected.refund_amount || 0)}" /></div>
+                <button type="submit" class="admin-btn">Save Order Update</button>
+              </form>
+            </div>
+          </div>
+        ` : ""}
+      `;
+
+      renderAdminShell(root, "orders", "Orders", html, supabase, state.session.user.email, async () => { await fetchAll(); render(); });
+
+      document.getElementById("fStatus")?.addEventListener("change", (e) => { state.fStatus = e.target.value; render(); });
+      document.getElementById("fPay")?.addEventListener("change", (e) => { state.fPay = e.target.value; render(); });
+      document.getElementById("ordPrevBtn")?.addEventListener("click", async () => { if (state.page > 0) { state.page -= 1; await fetchAll(); render(); } });
+      document.getElementById("ordNextBtn")?.addEventListener("click", async () => { if ((state.page + 1) * state.pageSize < state.totalOrders) { state.page += 1; await fetchAll(); render(); } });
+      document.querySelectorAll(".js-view-order").forEach((b) => {
+        b.addEventListener("click", async () => {
+          state.selectedOrderId = b.dataset.id;
+          state.banner = "";
+          await fetchAll();
+          render();
+        });
+      });
+
+      document.getElementById("orderTransitionForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const refundAmt = Number(document.getElementById("oRefund").value || 0);
+        if (!Number.isFinite(refundAmt) || refundAmt < 0) {
+          state.banner = "Refund amount cannot be negative.";
+          render();
+          return;
+        }
+        const { error } = await supabase.rpc("admin_transition_order", {
+          p_order_id: state.selectedOrderId,
+          p_to_status: document.getElementById("oStatus").value,
+          p_tracking_number: document.getElementById("oTrack").value,
+          p_courier: document.getElementById("oCourier").value,
+          p_cancellation_reason: document.getElementById("oCancelReason").value,
+          p_refund_amount: refundAmt
+        });
+        state.banner = error ? error.message : "Order updated; status history & audit log recorded.";
+        await fetchAll();
+        render();
+      });
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "orders", "Orders");
+      const session = await checkAdminSession(supabase);
+      if (!session) { renderAdminLogin(root, supabase, async (s) => { state.session = s; await fetchAll(); render(); }); return; }
+      state.session = session;
+      await fetchAll();
+      render();
+    })();
+  </script>
+</body>
+</html>

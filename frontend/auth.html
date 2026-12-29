@@ -633,35 +633,80 @@
     </main>
   </div>
 
-  <script>
-    /* Cleanly separated auth handler (ready to wire to Firebase/Supabase/API) */
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+    import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./config/supabase.js";
+
+    const hasConfig =
+      SUPABASE_URL &&
+      SUPABASE_PUBLISHABLE_KEY &&
+      !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+      !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_SUPABASE");
+
+    const supabase = hasConfig ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
     const authService = {
       async signIn(email, password) {
+        if (!supabase) return { ok: false, message: "Supabase configuration missing." };
         try {
-          const res = await fetch("/api/admin/temp-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
-          });
-          const body = await res.json().catch(() => null);
-          if (res.ok && body?.ok) {
-            window.location.href = "/admin";
-            return { ok: true, message: "Signed in. Redirecting to dashboard..." };
-          }
-          return { ok: false, message: body?.error?.message || "Invalid email or password." };
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) return { ok: false, message: error.message };
+
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", data.user.id)
+            .maybeSingle();
+
+          window.location.href = profile?.role === "admin" ? "/admin" : "/products.html";
+          return { ok: true, message: "Signed in. Redirecting..." };
         } catch {
-          return { ok: false, message: "Unable to reach the backend server. Make sure 'npm start' is running." };
+          return { ok: false, message: "Unable to sign in right now. Please try again." };
         }
       },
-      async register(name, email) {
-        await new Promise((r) => setTimeout(r, 650));
-        return { ok: false, message: `Account details validated for ${name} (${email}). Connect your backend auth provider in authService.register() to persist registration.` };
+      async register(name, email, password, phone) {
+        if (!supabase) return { ok: false, message: "Supabase configuration missing." };
+        try {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: name, phone: phone || "" } }
+          });
+          if (error) return { ok: false, message: error.message };
+          if (data?.session) {
+            window.location.href = "/products.html";
+            return { ok: true, message: "Account created! Redirecting..." };
+          }
+          return { ok: true, message: `Verification link sent to ${email}. Please check your inbox.` };
+        } catch {
+          return { ok: false, message: "Unable to create account right now." };
+        }
       },
       async googleSignIn() {
-        return { ok: false, message: "Connect Google OAuth / Firebase Auth in authService.googleSignIn() to enable Google sign-in." };
+        if (!supabase) return { ok: false, message: "Supabase configuration missing." };
+        try {
+          const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: `${window.location.origin}/products.html` }
+          });
+          if (error) return { ok: false, message: error.message };
+          return { ok: true, message: "Redirecting to Google..." };
+        } catch {
+          return { ok: false, message: "Unable to start Google sign-in." };
+        }
       },
       async resetPassword(email) {
-        return { ok: false, message: email ? `Connect your auth provider to send a password reset link to ${email}.` : "Enter your email address above first, then click Forgot password." };
+        if (!email) return { ok: false, message: "Enter your email address above first, then click Forgot password." };
+        if (!supabase) return { ok: false, message: "Supabase configuration missing." };
+        try {
+          const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${window.location.origin}/auth.html`
+          });
+          if (error) return { ok: false, message: error.message };
+          return { ok: true, message: `Password reset email sent to ${email}.` };
+        } catch {
+          return { ok: false, message: "Unable to send reset email right now." };
+        }
       }
     };
 
@@ -771,7 +816,7 @@
 
       regBtn.disabled = true;
       regBtn.classList.add("is-loading");
-      const res = await authService.register(name.value.trim(), email.value.trim());
+      const res = await authService.register(name.value.trim(), email.value.trim(), pw.value, phone.value.trim());
       regBtn.disabled = false;
       regBtn.classList.remove("is-loading");
       setStatus(res.message);

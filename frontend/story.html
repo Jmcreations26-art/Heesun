@@ -408,7 +408,7 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html" class="nav-link">Home</a>
-        <a href="index.html#products" class="nav-link">Our Products</a>
+        <a href="products.html" class="nav-link">Our Products</a>
         <a href="ingredients.html" class="nav-link">Ingredients</a>
         <a href="story.html" class="nav-link is-active">Our Story</a>
         <a href="index.html#ritual" class="nav-link">How to Use</a>
@@ -417,6 +417,7 @@
       </nav>
 
       <div class="header-actions">
+        <a href="auth.html" class="nav-link" style="margin-right: 6px;">Sign In</a>
         <a href="index.html#contact" class="nav-cta">CONTACT US</a>
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer">
           <span></span><span></span><span></span>
@@ -428,12 +429,13 @@
   <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
     <nav class="mobile-nav-links" aria-label="Mobile Navigation">
       <a href="index.html" class="mobile-nav-link">Home</a>
-      <a href="index.html#products" class="mobile-nav-link">Our Products</a>
+      <a href="products.html" class="mobile-nav-link">Our Products</a>
       <a href="ingredients.html" class="mobile-nav-link">Ingredients</a>
       <a href="story.html" class="mobile-nav-link">Our Story</a>
       <a href="index.html#ritual" class="mobile-nav-link">How to Use</a>
       <a href="builder.html" class="mobile-nav-link">Formula Builder</a>
       <a href="index.html#contact" class="mobile-nav-link">Contact</a>
+      <a href="auth.html" class="mobile-nav-link">Sign In</a>
       <a href="index.html#contact" class="mobile-nav-cta">CONTACT US</a>
     </nav>
   </div>
@@ -508,109 +510,105 @@
       </button>
     </div>
 
-    <article id="readerBody" class="max-w-4xl mx-auto px-6 sm:px-12 py-12 sm:py-20"></article>
+    <article id="readerBody" class="max-w-4xl mx-auto px-6 sm:px-12 pt-24 sm:pt-28 pb-16 sm:pb-24"></article>
   </div>
 
   <script>
     const CHAPTERS = [
       {
         id: '01',
-        title: 'Rooted in Tradition',
-        subtitle: 'Our Herbal Philosophy & Ancestral Beginnings',
-        tag: 'HERITAGE',
-        photo: 'assets/scene-collection.jpg',
-        lead: 'Long before modern formulas existed, haircare was an unhurried ritual passed from hand to hand in sun-warmed courtyards.',
+        title: 'M N Radha Krushnan',
+        subtitle: 'Director & Founder · 25+ Years in Chennai',
+        tag: 'FOUNDER',
+        photo: 'assets/director-radha.jpg',
+        lead: 'Rooted in Tradition. Driven by Nature. Inspired by Wellness.',
         paragraphs: [
-          'HEE SUN began with a quiet devotion to the botanical wisdom of South India—where shikakai pods dried on terracotta roofs, hibiscus petals steeped overnight in copper vessels, and fresh amla was crushed gently with stone mortar and pestle.',
-          'Rather than chasing harsh synthetic lathers or fleeting shine, our ancestors understood that true lustre begins at the root. Every plant was chosen not for its fragrance alone, but for its living harmony with the scalp, the seasons, and the rhythm of daily life.',
-          'Today, we guard that same lineage. Our archive is a living promise to honour slow preparation, whole ingredients, and the quiet elegance of rituals that endure.'
+          'I am Radha Krushnan, Founder of HEESUN, with over 25 years of experience as a distributor in the Chennai market. Throughout my journey, I have always cherished the healthy lifestyle and simple traditions that I was fortunate enough to grow up with. Deep down, I have always wished to bring back those healthier days and make them a part of our lives once again.'
         ],
-        quote: '“Nature never hurries, yet every petal, pod, and root arrives precisely when it is ready to nourish.”',
+        quote: '“Bringing back the healthy lifestyle and simple traditions we grew up with.”',
         ingredients: [
           { name: 'Shikakai Pods', img: 'assets/ing-shikakai.png' },
-          { name: 'Red Hibiscus', img: 'assets/ing-hibiscus.png' },
-          { name: 'Wild Amla', img: 'assets/ing-amla.png' },
-          { name: 'Vetiver Root', img: 'assets/ing-vetiver.png' }
+          { name: 'Wild Amla', img: 'assets/ing-amla.png' }
         ]
       },
       {
         id: '02',
-        title: 'Thoughtful Botanical Selection',
-        subtitle: 'Cold-Pressed & Whole Harvested Herbs',
-        tag: 'BOTANICA',
-        photo: 'assets/scene-oil.jpg',
-        lead: 'We source whole botanicals carefully selected to preserve their natural colour, aroma, and traditional harmony.',
+        title: 'RDS Dry Snacks',
+        subtitle: 'Millets, Nuts & Everyday Trust',
+        tag: 'HERITAGE',
+        photo: 'assets/scene-collection.jpg',
+        lead: 'Born out of nostalgia for the good old days of honest, wholesome food.',
         paragraphs: [
-          'Each harvest begins with inspection by hand. We look for vibrant colour in the dried hibiscus calyx, rich aromatic oils in black cumin seeds, and firm, sun-cured shikakai pods free of residue or artificial polish.',
-          'No single herb works in isolation. Soapnut brings a gentle, cloud-like foam while aloe vera softens its touch. Rose petals calm the senses while tulsi and neem restore balance to the scalp.',
-          'By keeping our botanicals whole until the moment of preparation, we preserve the delicate compounds that mass-processed powders leave behind.'
+          'This vision inspired me to start RDS DRY SNACKS – an initiative born out of nostalgia for the good old days when millets and nuts were an integral part of our everyday snacking. Back then, we trusted the products we consumed and the people who made them. Today, I believe it is more important than ever to bring that same trust, honesty and goodness back into the products we offer.'
         ],
-        quote: '“When an ingredient is harvested whole and respected gently, you can feel the difference in the very first rinse.”',
+        quote: '“Bringing that same trust, honesty and goodness back into everyday products.”',
         ingredients: [
-          { name: 'Soapnut', img: 'assets/ing-soapnut.png' },
-          { name: 'Paneer Rose', img: 'assets/ing-rose.png' },
-          { name: 'Aloe Vera', img: 'assets/ing-aloevera.png' },
-          { name: 'Holy Basil (Tulsi)', img: 'assets/ing-tulsi.png' }
+          { name: 'Cold-Pressed Coconut', img: 'assets/ing-coconut.png' },
+          { name: 'Red Hibiscus', img: 'assets/ing-hibiscus.png' }
         ]
       },
       {
         id: '03',
-        title: 'The Alchemy of Extraction',
-        subtitle: 'Slow Infusion from Raw Form to Liquid Gold',
-        tag: 'PROCESS',
-        photo: 'assets/extracts/coconut.png',
-        lead: 'Transformation takes patience. From dried root to amber elixir, every stage is guided by traditional care and quiet time.',
+        title: 'Personal Hair Care Journey',
+        subtitle: 'From Personal Search to Community Results',
+        tag: 'JOURNEY',
+        photo: 'assets/scene-oil.jpg',
+        lead: 'Realising the importance of a truly herbal approach to hair care.',
         paragraphs: [
-          'At HEE SUN, traditional cold-pressed coconut oil and slow botanical infusion allow whole herbs to release their essence gradually into the oil.',
-          'As the infusion deepens into rich herbal amber, you can sense the earthy warmth of vetiver, the brightness of amla, and the subtle sweetness of blossoms.',
-          'Every batch is crafted to leave zero sticky particles—delivering pure botanical care to nourish the scalp.'
+          'My journey with hair care began on a personal note. As I entered my late thirties, finding the right hair care solution became a constant concern. After years of exploring different products, I realised the importance of a truly herbal approach to hair care. Having witnessed encouraging results from products that we had distributed within our local community over the years, we decided to take this experience beyond our neighbourhood and introduce it to a wider audience.'
         ],
-        quote: '“True extraction is not forced; it is coaxed gently until the plant offers its finest drop.”',
+        quote: '“Witnessing encouraging results within our community inspired us to share them wider.”',
         ingredients: [
-          { name: 'Cold-Pressed Coconut', img: 'assets/ing-coconut.png' },
-          { name: 'Karunjeeragam', img: 'assets/ing-karunjeeragam.png' },
-          { name: 'Avaram Poov', img: 'assets/ing-avaram.png' },
-          { name: 'Small Onion', img: 'assets/ing-onion.png' }
+          { name: 'Karisalankanni', img: 'assets/ing-karisalankanni.png' },
+          { name: 'Neem Leaves', img: 'assets/ing-neem.png' }
         ]
       },
       {
         id: '04',
-        title: 'Craftsmanship & Purity',
-        subtitle: 'Zero Residue, Natural Cleansing',
-        tag: 'PURITY',
-        photo: 'assets/scene-powder.jpg',
-        lead: 'Every pouch and bottle reflects a discipline of restraint: what we leave out matters just as much as what we put in.',
+        title: 'Mrs. Ilakiya — Director',
+        subtitle: 'Co-Builder of the HEESUN Vision',
+        tag: 'DIRECTOR',
+        photo: 'assets/director-ilakiya.png',
+        lead: 'Joining hands after experiencing the herbal formulations firsthand.',
         paragraphs: [
-          'Our Herbal Shikakai Powder is finely milled to dissolve effortlessly into a silken botanical paste—delivering natural foaming cleansing without harsh synthetic surfactants.',
-          'Our transparent packaging invites you to see the rich, natural hue of the ground herbs themselves—crafted for zero residue and clean rinsing.',
-          'For best results, pair your preferred Shikakai wash with HEE SUN Herbal Hair Oil.'
+          'That is how HEESUN began to take shape. Mrs. Ilakiya joined hands in this venture after experiencing the products herself, and together we embarked on a journey to bring the goodness of traditional herbal care to more people.'
         ],
-        quote: '“Purity is effortless when there is nothing in the formula you need to hide.”',
+        quote: '“Together we embarked on a journey to bring traditional herbal care to more people.”',
         ingredients: [
-          { name: 'Natural Shikakai Foam', img: 'assets/ing-foam.png' },
-          { name: 'Neem Leaves', img: 'assets/ing-neem.png' },
-          { name: 'Maruthani', img: 'assets/ing-maruthani.png' },
-          { name: 'Karisalankanni', img: 'assets/ing-karisalankanni.png' }
+          { name: 'Paneer Rose', img: 'assets/ing-rose.png' },
+          { name: 'Aloe Vera', img: 'assets/ing-aloevera.png' }
         ]
       },
       {
         id: '05',
-        title: 'Modern Rituals',
-        subtitle: 'Ancient Wisdom for Contemporary Life',
-        tag: 'RITUAL',
-        photo: 'assets/scene-shampoo.jpg',
-        lead: 'We created HEE SUN so an hour of quiet heritage could live gracefully inside your busiest week.',
+        title: 'Thoughtful Formulation',
+        subtitle: 'Traditional Wisdom Meets Premium Presentation',
+        tag: 'CRAFT',
+        photo: 'assets/scene-powder.jpg',
+        lead: 'Every product developed with utmost care for your hair and scalp.',
         paragraphs: [
-          'Begin with HEE SUN Herbal Hair Oil—massaged slowly into the roots to quiet the mind and nourish the scalp. Follow with either our traditional Herbal Shikakai Powder or convenient Herbal Shikakai Shampoo.',
-          'As warm water awakens the aroma of hibiscus, paneer rose, and vetiver, daily hair care becomes a restorative moment of grounding.',
-          'This is the HEE SUN journey: timeless botanicals crafted thoughtfully for modern rituals.'
+          'At HEESUN, every product is developed with utmost care and consideration for your hair and scalp. We believe in combining the wisdom of traditional herbal ingredients with thoughtful formulation and premium presentation, creating products designed to support your hair care journey with consistent use.'
         ],
-        quote: '“A ritual is simply an ordinary moment elevated by intention.”',
+        quote: '“Traditional herbal wisdom combined with thoughtful formulation and premium presentation.”',
         ingredients: [
-          { name: 'Red Hibiscus', img: 'assets/ing-hibiscus.png' },
-          { name: 'Paneer Rose', img: 'assets/ing-rose.png' },
-          { name: 'Vetiver Root', img: 'assets/ing-vetiver.png' },
-          { name: 'Shikakai Pods', img: 'assets/ing-shikakai.png' }
+          { name: 'Maruthani', img: 'assets/ing-maruthani.png' },
+          { name: 'Vetiver Root', img: 'assets/ing-vetiver.png' }
+        ]
+      },
+      {
+        id: '06',
+        title: 'The HEESUN Promise',
+        subtitle: 'Reviving Tradition & Restoring Trust',
+        tag: 'PROMISE',
+        photo: 'assets/scene-shampoo.jpg',
+        lead: 'More than just a brand — a return to nature.',
+        paragraphs: [
+          'HEESUN is more than just a brand. It is our effort to revive the goodness of tradition, restore trust in everyday products and bring a little more nature into your life.'
+        ],
+        quote: '“Rooted in Tradition. Driven by Nature. Inspired by Wellness.”',
+        ingredients: [
+          { name: 'Natural Shikakai Foam', img: 'assets/ing-foam.png' },
+          { name: 'Holy Basil (Tulsi)', img: 'assets/ing-tulsi.png' }
         ]
       }
     ];
@@ -649,7 +647,7 @@
 
         folio.innerHTML = `
           <div class="folio-inner">
-            <img src="${chapter.photo}" alt="${chapter.title}" class="folio-photo" loading="lazy" />
+            <img src="${chapter.photo}" alt="${chapter.title}" class="folio-photo" style="${chapter.id === '01' ? 'object-position: 50% 32%;' : 'object-position: top center;'}" loading="lazy" />
             <div class="absolute inset-3 border border-gold/30 rounded-[6px] pointer-events-none z-10"></div>
 
             <div class="folio-spine-label">
@@ -813,10 +811,10 @@
           <div class="draw-line draw-line-hero w-full max-w-md mx-auto mt-8"></div>
         </header>
 
-        <div class="reveal-item mt-12 sm:mt-16">
-          <div class="img-mask shadow-xl shadow-forest/10" style="aspect-ratio: 16 / 9; background: #254D32;">
+        <div class="reveal-item mt-10 sm:mt-12">
+          <div class="img-mask shadow-xl shadow-forest/10" style="max-width: 460px; margin: 0 auto; aspect-ratio: 4 / 5; max-height: 480px; background: #254D32;">
             <div class="img-mask-inner w-full h-full relative">
-              <img src="${ch.photo}" alt="${ch.title}" class="w-full h-full object-cover" />
+              <img src="${ch.photo}" alt="${ch.title}" class="w-full h-full object-cover" style="${ch.id === '01' ? 'object-position: 50% 32%; transform: scale(1.18); transform-origin: 50% 35%;' : 'object-position: top center;'}" />
               <div class="absolute inset-0 bg-gradient-to-t from-forest/65 via-transparent to-transparent"></div>
               <span class="absolute bottom-5 left-6 text-[11px] tracking-[0.22em] uppercase text-cream/90">
                 HEE SUN Botanical Archive — Specimen ${ch.id}
@@ -950,5 +948,6 @@
     window.addEventListener('resize', () => updateShelf(false));
     buildShelf();
   </script>
+  <script type="module" src="utils/navAuth.js"></script>
 </body>
 </html>

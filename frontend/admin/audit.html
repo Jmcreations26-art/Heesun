@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Admin Audit Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/styles/admin.css" />
+  <style>
+    .diff-thumb {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid #dfd9cc;
+      background: #f8f6f0;
+      padding: 4px;
+    }
+    .diff-before {
+      color: #8b2635;
+      background: #fff5f5;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .diff-after {
+      color: #1a532d;
+      background: #eef8f0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading Audit Log...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { createAdminSupabase, checkAdminSession, renderAdminLogin, renderAdminShell, renderAdminLoading, esc, formatINR } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+    let state = { session: null, logs: [], fAction: "all", fEntity: "all", selectedLogId: null, page: 0, pageSize: 25, totalLogs: 0 };
+
+    const FIELD_LABELS = {
+      name: "Name",
+      variant: "Pack Size / Variant",
+      slug: "Page Link Slug",
+      category: "Category",
+      price: "Selling Price",
+      stock: "Stock Quantity",
+      active: "Visible on Storefront",
+      image_url: "Product Image",
+      discount_type: "Discount Type",
+      discount_value: "Discount Value",
+      percent_off: "Percentage Off",
+      flat_off: "Flat Discount",
+      min_quantity: "Minimum Quantity",
+      starts_at: "Starts On",
+      ends_at: "Ends On",
+      order_status: "Order Status",
+      payment_status: "Payment Status",
+      payment_method: "Payment Method",
+      total_amount: "Order Total",
+      refund_amount: "Refund Amount",
+      tracking_number: "Tracking Number",
+      courier: "Courier Partner",
+      cancellation_reason: "Cancellation Reason",
+      full_name: "Customer Name",
+      phone: "Phone Number",
+      delivery_address: "Delivery Address",
+      pincode: "Pincode",
+      seo_title: "SEO Title",
+      seo_description: "SEO Description"
+    };
+
+    const IGNORED_KEYS = new Set(["id", "user_id", "product_id", "created_at", "updated_at"]);
+    const MONEY_KEYS = new Set(["price", "flat_off", "total_amount", "subtotal", "delivery_charge", "refund_amount"]);
+
+    function isImageField(key, val) {
+      if (key === "image_url") return true;
+      return typeof val === "string" && /\.(png|jpg|jpeg|webp)(\?|$)/i.test(val);
+    }
+
+    function formatValueHtml(key, val) {
+      if (val === null || val === undefined || val === "") {
+        return `<span style="color:#8a948c;">Not set</span>`;
+      }
+      if (isImageField(key, val)) {
+        const safeSrc = String(val).startsWith("http") ? val : `/${String(val).replace(/^\//, "")}`;
+        return `<img src="${esc(safeSrc)}" alt="Product image" class="diff-thumb" />`;
+      }
+      if (key === "active") {
+        return val ? "Visible (Published)" : "Hidden (Draft)";
+      }
+      if (MONEY_KEYS.has(key)) {
+        return esc(formatINR(val));
+      }
+      if (key === "percent_off" || (key === "discount_value" && Number(val) > 0)) {
+        return esc(String(val));
+      }
+      if (key === "starts_at" || key === "ends_at") {
+        return esc(new Date(val).toLocaleString());
+      }
+      return esc(String(val));
+    }
+
+    function buildReadableSummary(log) {
+      const entityNames = { products: "Product", discounts: "Discount Campaign", orders: "Customer Order" };
+      const entityLabel = entityNames[log.entity_type] || log.entity_type;
+      const before = log.before || {};
+      const after = log.after || {};
+      const itemTitle = after.name || after.order_number || before.name || before.order_number || "";
+
+      if (log.action === "INSERT") {
+        const keys = Object.keys(after).filter((k) => !IGNORED_KEYS.has(k) && after[k] !== null && after[k] !== "");
+        return `
+          <p style="margin:0 0 14px;color:var(--admin-earth);">A new <strong>${esc(entityLabel)}</strong>${itemTitle ? ` (<strong>${esc(itemTitle)}</strong>)` : ""} was created.</p>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Detail</th><th>Value</th></tr></thead>
+              <tbody>
+                ${keys.map((k) => `
+                  <tr>
+                    <td><strong>${esc(FIELD_LABELS[k] || k)}</strong></td>
+                    <td>${formatValueHtml(k, after[k])}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const allKeys = Array.from(new Set([...Object.keys(before), ...Object.keys(after)])).filter((k) => !IGNORED_KEYS.has(k));
+      const changed = allKeys.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
+
+      if (changed.length === 0) {
+        return `<p style="margin:0;color:var(--admin-earth);">No customer-facing fields changed on this ${esc(entityLabel)}.</p>`;
+      }
+
+      return `
+        <p style="margin:0 0 14px;color:var(--admin-earth);">Updated <strong>${esc(entityLabel)}</strong>${itemTitle ? ` (<strong>${esc(itemTitle)}</strong>)` : ""}:</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>What Changed</th><th>Before (Old)</th><th>After (New)</th></tr></thead>
+            <tbody>
+              ${changed.map((k) => `
+                <tr>
+                  <td><strong>${esc(FIELD_LABELS[k] || k)}</strong></td>
+                  <td><div class="diff-before">${formatValueHtml(k, before[k])}</div></td>
+                  <td><div class="diff-after">${formatValueHtml(k, after[k])}</div></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function fetchAll() {
+      const from = state.page * state.pageSize;
+      const to = from + state.pageSize - 1;
+      const { data, count } = await supabase
+        .from("audit_log")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
+      state.logs = data || [];
+      state.totalLogs = count || 0;
+    }
+
+    function render(scrollToDiff = false) {
+      const filtered = state.logs.filter((l) => {
+        if (state.fAction !== "all" && l.action !== state.fAction) return false;
+        if (state.fEntity !== "all" && l.entity_type !== state.fEntity) return false;
+        return true;
+      });
+      const selected = state.logs.find((l) => l.id === state.selectedLogId) || null;
+
+      const html = `
+        <div class="admin-card" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 class="admin-heading" style="font-size:1.5rem;margin:0;">Read-Only Activity Log (${filtered.length})</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="fAction" style="padding:8px;border:1px solid #d5cbb8;border-radius:10px;">
+                <option value="all">All Actions</option>
+                <option value="INSERT" ${state.fAction === "INSERT" ? "selected" : ""}>Created (INSERT)</option>
+                <option value="UPDATE" ${state.fAction === "UPDATE" ? "selected" : ""}>Updated (UPDATE)</option>
+              </select>
+              <select id="fEntity" style="padding:8px;border:1px solid #d5cbb8;border-radius:10px;">
+                <option value="all">All Sections</option>
+                <option value="products" ${state.fEntity === "products" ? "selected" : ""}>Products</option>
+                <option value="discounts" ${state.fEntity === "discounts" ? "selected" : ""}>Discounts</option>
+                <option value="orders" ${state.fEntity === "orders" ? "selected" : ""}>Orders</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Date &amp; Time</th><th>Action</th><th>Section</th><th>Item</th><th>Changes</th></tr></thead>
+              <tbody>
+                ${filtered.map((l) => {
+                  const title = l.after?.name || l.after?.order_number || l.before?.name || l.before?.order_number || "Record";
+                  const actionWord = l.action === "INSERT" ? "Created" : l.action === "UPDATE" ? "Updated" : l.action;
+                  return `
+                    <tr>
+                      <td style="font-size:.82rem;">${new Date(l.created_at).toLocaleString()}</td>
+                      <td><span class="status-badge">${esc(actionWord)}</span></td>
+                      <td><strong>${esc(l.entity_type)}</strong></td>
+                      <td>${esc(title)}</td>
+                      <td><button type="button" class="admin-btn admin-btn-outline js-view-diff" data-id="${esc(l.id)}" style="padding:5px 12px;font-size:.76rem;">View Changes</button></td>
+                    </tr>
+                  `;
+                }).join("") || `<tr><td colspan="5">No activity recorded yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+            <span style="font-size:.82rem;color:var(--admin-earth);">Page ${state.page + 1} · Total: ${state.totalLogs}</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="admin-btn admin-btn-outline" id="audPrevBtn" ${state.page === 0 ? "disabled" : ""} style="padding:6px 12px;font-size:.78rem;">← Prev</button>
+              <button type="button" class="admin-btn admin-btn-outline" id="audNextBtn" ${(state.page + 1) * state.pageSize >= state.totalLogs ? "disabled" : ""} style="padding:6px 12px;font-size:.78rem;">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        ${selected ? `
+          <div class="admin-card" id="auditDiffSection">
+            <h3 class="admin-heading" style="font-size:1.45rem;margin-bottom:10px;">What Changed — ${new Date(selected.created_at).toLocaleString()}</h3>
+            ${buildReadableSummary(selected)}
+          </div>
+        ` : ""}
+      `;
+
+      renderAdminShell(root, "audit", "Audit Log", html, supabase, state.session.user.email, async () => { await fetchAll(); render(false); });
+
+      document.getElementById("fAction")?.addEventListener("change", (e) => { state.fAction = e.target.value; render(false); });
+      document.getElementById("fEntity")?.addEventListener("change", (e) => { state.fEntity = e.target.value; render(false); });
+      document.getElementById("audPrevBtn")?.addEventListener("click", async () => { if (state.page > 0) { state.page -= 1; await fetchAll(); render(false); } });
+      document.getElementById("audNextBtn")?.addEventListener("click", async () => { if ((state.page + 1) * state.pageSize < state.totalLogs) { state.page += 1; await fetchAll(); render(false); } });
+      document.querySelectorAll(".js-view-diff").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.selectedLogId = b.dataset.id;
+          render(true);
+        });
+      });
+
+      if (scrollToDiff) {
+        document.getElementById("auditDiffSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "audit", "Audit Log");
+      const session = await checkAdminSession(supabase);
+      if (!session) { renderAdminLogin(root, supabase, async (s) => { state.session = s; await fetchAll(); render(false); }); return; }
+      state.session = session;
+      await fetchAll();
+      render(false);
+    })();
+  </script>
+</body>
+</html>

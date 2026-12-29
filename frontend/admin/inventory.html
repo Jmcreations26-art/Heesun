@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEE SUN — Admin Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/styles/admin.css" />
+</head>
+<body>
+  <div id="adminApp">
+    <div class="admin-boot-loader">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span class="admin-spinner"></span>
+        <span>Loading Inventory...</span>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { createAdminSupabase, checkAdminSession, renderAdminLogin, renderAdminShell, renderAdminLoading, esc } from "/admin/services/supabaseAdmin.js";
+
+    const root = document.getElementById("adminApp");
+    const supabase = createAdminSupabase();
+    let state = { session: null, products: [], movements: [], fProd: "all", fReason: "all", banner: "" };
+
+    async function fetchAll() {
+      const [prodRes, movRes] = await Promise.all([
+        supabase.from("products").select("id, name, variant, stock, active").order("created_at", { ascending: true }),
+        supabase.from("stock_movements").select("*").order("created_at", { ascending: false }).limit(200)
+      ]);
+      state.products = prodRes.data || [];
+      state.movements = movRes.data || [];
+    }
+
+    function render() {
+      const thirtyDaysAgo = Date.now() - 30 * 86400000;
+      const sixtyDaysAgo = Date.now() - 60 * 86400000;
+      const prodMap = new Map(state.products.map((p) => [p.id, `${p.name} (${p.variant})`]));
+
+      const filteredMovs = state.movements.filter((m) => {
+        if (state.fProd !== "all" && m.product_id !== state.fProd) return false;
+        if (state.fReason !== "all" && m.reason !== state.fReason) return false;
+        return true;
+      });
+
+      const html = `
+        ${state.banner ? `<div class="admin-card" style="padding:12px 18px;margin-bottom:16px;background:#eef7f0;border-color:#b7dec0;color:#1a532d;">${esc(state.banner)}</div>` : ""}
+
+        <div class="admin-card" style="margin-bottom:20px;">
+          <h2 class="admin-heading" style="font-size:1.5rem;margin-bottom:12px;">Record Stock Movement (Append-Only)</h2>
+          <form id="stockForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-items:end;">
+            <div class="admin-field" style="margin:0;">
+              <label for="sProd">Product</label>
+              <select id="sProd">${state.products.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.variant)})</option>`).join("")}</select>
+            </div>
+            <div class="admin-field" style="margin:0;">
+              <label for="sReason">Reason</label>
+              <select id="sReason">
+                <option value="restock">Restock (+)</option>
+                <option value="return">Return (+)</option>
+                <option value="adjustment">Adjustment (+/-)</option>
+                <option value="damage">Damage (-)</option>
+              </select>
+            </div>
+            <div class="admin-field" style="margin:0;"><label for="sDelta">Quantity Delta</label><input id="sDelta" type="number" required value="20" /></div>
+            <div class="admin-field" style="margin:0;"><label for="sRef">Reference / Batch Note</label><input id="sRef" placeholder="Batch #01" /></div>
+            <button type="submit" class="admin-btn">Record Movement</button>
+          </form>
+        </div>
+
+        <div class="admin-card" style="margin-bottom:20px;">
+          <h2 class="admin-heading" style="font-size:1.5rem;margin-bottom:12px;">Stock Levels &amp; 30-Day Velocity</h2>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Product</th><th>Current Stock</th><th>30d Sold</th><th>Days Until Stockout</th><th>Status</th></tr></thead>
+              <tbody>
+                ${state.products.map((p) => {
+                  const sold30 = state.movements
+                    .filter((m) => m.product_id === p.id && m.reason === "sale" && new Date(m.created_at).getTime() >= thirtyDaysAgo)
+                    .reduce((s, m) => s + Math.abs(Number(m.delta)), 0);
+                  const sold60 = state.movements
+                    .filter((m) => m.product_id === p.id && m.reason === "sale" && new Date(m.created_at).getTime() >= sixtyDaysAgo)
+                    .reduce((s, m) => s + Math.abs(Number(m.delta)), 0);
+                  const dailyVel = sold30 / 30;
+                  const daysLeft = dailyVel > 0 ? Math.round(Number(p.stock) / dailyVel) : "∞";
+                  return `
+                    <tr>
+                      <td><strong>${esc(p.name)}</strong> (${esc(p.variant)})</td>
+                      <td style="font-weight:700;color:${Number(p.stock) <= 10 ? "#b42318" : "inherit"};">${Number(p.stock)}</td>
+                      <td>${sold30}</td>
+                      <td>${daysLeft}</td>
+                      <td>${Number(p.stock) <= 10 ? `<span class="status-badge" style="background:#fde8e8;color:#8b2635;">Low Stock</span>` : sold60 === 0 ? `<span class="status-badge" style="background:#fef3c7;color:#92400e;">Dead Stock (60d)</span>` : `<span class="status-badge">Healthy</span>`}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 class="admin-heading" style="font-size:1.5rem;margin:0;">Append-Only Movement Log</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="fProd" style="padding:8px;border:1px solid #d5cbb8;border-radius:10px;">
+                <option value="all">All Products</option>
+                ${state.products.map((p) => `<option value="${esc(p.id)}" ${state.fProd === p.id ? "selected" : ""}>${esc(p.name)} (${esc(p.variant)})</option>`).join("")}
+              </select>
+              <select id="fReason" style="padding:8px;border:1px solid #d5cbb8;border-radius:10px;">
+                <option value="all">All Reasons</option>
+                ${["sale", "restock", "return", "adjustment", "damage"].map((r) => `<option value="${r}" ${state.fReason === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Product</th><th>Delta</th><th>Reason</th><th>Reference</th><th>Date</th></tr></thead>
+              <tbody>
+                ${filteredMovs.map((m) => `
+                  <tr>
+                    <td>${esc(prodMap.get(m.product_id) || m.product_id)}</td>
+                    <td style="font-weight:700;color:${Number(m.delta) > 0 ? "#1a532d" : "#b42318"};">${Number(m.delta) > 0 ? `+${m.delta}` : m.delta}</td>
+                    <td><span class="status-badge">${esc(m.reason)}</span></td>
+                    <td>${esc(m.reference_id || "—")}</td>
+                    <td style="font-size:.8rem;">${new Date(m.created_at).toLocaleString()}</td>
+                  </tr>
+                `).join("") || `<tr><td colspan="5">No stock movements recorded yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      renderAdminShell(root, "inventory", "Inventory", html, supabase, state.session.user.email, async () => { await fetchAll(); render(); });
+
+      document.getElementById("fProd")?.addEventListener("change", (e) => { state.fProd = e.target.value; render(); });
+      document.getElementById("fReason")?.addEventListener("change", (e) => { state.fReason = e.target.value; render(); });
+
+      document.getElementById("stockForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const reason = document.getElementById("sReason").value;
+        let delta = Number(document.getElementById("sDelta").value);
+        if (reason === "damage" && delta > 0) delta = -delta;
+        const { error } = await supabase.rpc("admin_record_stock_movement", {
+          p_product_id: document.getElementById("sProd").value,
+          p_delta: delta,
+          p_reason: reason,
+          p_reference_id: document.getElementById("sRef").value.trim() || null
+        });
+        state.banner = error ? error.message : "Stock movement recorded and product stock updated.";
+        await fetchAll();
+        render();
+      });
+    }
+
+    (async function boot() {
+      renderAdminLoading(root, "inventory", "Inventory");
+      const session = await checkAdminSession(supabase);
+      if (!session) { renderAdminLogin(root, supabase, async (s) => { state.session = s; await fetchAll(); render(); }); return; }
+      state.session = session;
+      await fetchAll();
+      render();
+    })();
+  </script>
+</body>
+</html>
